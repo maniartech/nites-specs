@@ -1,0 +1,317 @@
+{
+  "spec": "NITES 2.0-draft",
+  "reference_instant": "2026-03-14T17:09:26.535897932+05:30",
+  "zone": "Asia/Kolkata",
+  "reference_instant_utc": "2026-03-14T11:39:26.535897932Z",
+  "specifiers": [
+    {
+      "token": "y",
+      "expected": "2026",
+      "note": "year, no padding"
+    },
+    {
+      "token": "yy",
+      "expected": "26",
+      "note": "last two digits; the only truncating specifier"
+    },
+    {
+      "token": "yyyy",
+      "expected": "2026",
+      "note": "year padded to 4"
+    },
+    {
+      "token": "q",
+      "expected": "1",
+      "note": "quarter; derived field",
+      "format_only": true
+    },
+    {
+      "token": "qq",
+      "expected": "01",
+      "format_only": true
+    },
+    {
+      "token": "qqq",
+      "expected": "Q1",
+      "note": "short name",
+      "format_only": true
+    },
+    {
+      "token": "qqqq",
+      "expected": "1st quarter",
+      "note": "full name, en-US",
+      "format_only": true
+    },
+    {
+      "token": "m",
+      "expected": "3"
+    },
+    {
+      "token": "mm",
+      "expected": "03"
+    },
+    {
+      "token": "mmm",
+      "expected": "Mar",
+      "note": "short name, en-US"
+    },
+    {
+      "token": "mmmm",
+      "expected": "March",
+      "note": "full name, en-US"
+    },
+    {
+      "token": "d",
+      "expected": "14"
+    },
+    {
+      "token": "dd",
+      "expected": "14"
+    },
+    {
+      "token": "j",
+      "expected": "73",
+      "note": "day of year"
+    },
+    {
+      "token": "jjj",
+      "expected": "073",
+      "note": "day of year padded to 3"
+    },
+    {
+      "token": "w",
+      "expected": "6",
+      "note": "ISO weekday number, 1=Monday",
+      "format_only": true
+    },
+    {
+      "token": "ww",
+      "expected": "06",
+      "format_only": true
+    },
+    {
+      "token": "www",
+      "expected": "Sat",
+      "note": "short name, en-US",
+      "format_only": true
+    },
+    {
+      "token": "wwww",
+      "expected": "Saturday",
+      "note": "full name, en-US",
+      "format_only": true
+    },
+    {
+      "token": "h",
+      "expected": "17",
+      "note": "24-hour clock"
+    },
+    {
+      "token": "hh",
+      "expected": "17",
+      "note": "24-hour clock, padded"
+    },
+    {
+      "token": "g",
+      "expected": "5",
+      "note": "12-hour clock"
+    },
+    {
+      "token": "gg",
+      "expected": "05",
+      "note": "12-hour clock, padded"
+    },
+    {
+      "token": "i",
+      "expected": "9"
+    },
+    {
+      "token": "ii",
+      "expected": "09"
+    },
+    {
+      "token": "s",
+      "expected": "26"
+    },
+    {
+      "token": "ss",
+      "expected": "26"
+    },
+    {
+      "token": "a",
+      "expected": "pm"
+    },
+    {
+      "token": "z",
+      "expected": "+05:30",
+      "note": "Z only when the offset is exactly zero"
+    },
+    {
+      "token": "zz",
+      "expected": "+0530"
+    },
+    {
+      "token": "o",
+      "expected": "+05:30",
+      "note": "never emits Z"
+    },
+    {
+      "token": "oo",
+      "expected": "+0530"
+    },
+    {
+      "token": "v",
+      "expected": "IST",
+      "note": "zone abbreviation",
+      "format_only": true
+    },
+    {
+      "token": "vv",
+      "expected": "Asia/Kolkata",
+      "note": "IANA identifier"
+    },
+    {
+      "token": "iib",
+      "expected": " 9",
+      "note": "blank-pad modifier"
+    },
+    {
+      "token": "dt",
+      "expected": "14th",
+      "note": "ordinal modifier, en-US",
+      "format_only": true
+    },
+    {
+      "token": "mt",
+      "expected": "3rd",
+      "note": "ordinal modifier, en-US",
+      "format_only": true
+    },
+    {
+      "token": "mmmu",
+      "expected": "MAR",
+      "note": "uppercase modifier"
+    },
+    {
+      "token": "wwwwu",
+      "expected": "SATURDAY",
+      "note": "uppercase modifier",
+      "format_only": true
+    },
+    {
+      "token": "au",
+      "expected": "PM",
+      "note": "uppercase modifier"
+    },
+    {
+      "token": "f",
+      "expected": "5",
+      "note": "1 fractional digits"
+    },
+    {
+      "token": "ff",
+      "expected": "53",
+      "note": "2 fractional digits"
+    },
+    {
+      "token": "fff",
+      "expected": "535",
+      "note": "3 fractional digits"
+    },
+    {
+      "token": "ffffff",
+      "expected": "535897",
+      "note": "6 fractional digits"
+    },
+    {
+      "token": "fffffffff",
+      "expected": "535897932",
+      "note": "9 fractional digits"
+    }
+  ],
+  "named_layouts": [
+    {
+      "name": "iso",
+      "definition": "yyyy-mm-dd'T'hh:ii:ssz",
+      "expected": "2026-03-14T17:09:26+05:30"
+    },
+    {
+      "name": "isodate",
+      "definition": "yyyy-mm-dd",
+      "expected": "2026-03-14"
+    },
+    {
+      "name": "isotime",
+      "definition": "hh:ii:ss",
+      "expected": "17:09:26"
+    },
+    {
+      "name": "isomilli",
+      "definition": "yyyy-mm-dd'T'hh:ii:ss.fffz",
+      "expected": "2026-03-14T17:09:26.535+05:30"
+    },
+    {
+      "name": "isonano",
+      "definition": "yyyy-mm-dd'T'hh:ii:ss.fffffffffz",
+      "expected": "2026-03-14T17:09:26.535897932+05:30"
+    },
+    {
+      "name": "sql",
+      "definition": "yyyy-mm-dd hh:ii:ss",
+      "expected": "2026-03-14 17:09:26"
+    },
+    {
+      "name": "compact",
+      "definition": "yyyymmddhhiiss",
+      "expected": "20260314170926"
+    },
+    {
+      "name": "http",
+      "definition": "www', 'dd mmm yyyy hh:ii:ss' GMT'",
+      "expected": "Sat, 14 Mar 2026 11:39:26 GMT"
+    },
+    {
+      "name": "kitchen",
+      "definition": "g:ii a",
+      "expected": "5:09 pm"
+    },
+    {
+      "name": "stamp",
+      "definition": "mmm ddb hh:ii:ss",
+      "expected": "Mar 14 17:09:26"
+    },
+    {
+      "name": "longdate",
+      "definition": "mmmm d, yyyy",
+      "expected": "March 14, 2026"
+    },
+    {
+      "name": "ordinaldate",
+      "definition": "yyyy-jjj",
+      "expected": "2026-073"
+    },
+    {
+      "name": "monthyear",
+      "definition": "yyyy-mm",
+      "expected": "2026-03"
+    },
+    {
+      "name": "isoweekdate",
+      "definition": "",
+      "expected": "2026-W11-6",
+      "intrinsic": true
+    },
+    {
+      "name": "unix",
+      "definition": "",
+      "expected": "1773488366",
+      "intrinsic": true
+    },
+    {
+      "name": "epochmilli",
+      "definition": "",
+      "expected": "1773488366535",
+      "intrinsic": true
+    }
+  ]
+}

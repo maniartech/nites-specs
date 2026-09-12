@@ -22,7 +22,27 @@ scripts has been changed as a result of this review.
 scripts; all three pandoc Lua filters; and gotime v2's `internal/nites/*` plus its NITES
 documentation. Empirical claims were measured, not inferred — see Appendix A.
 
-**Next action:** Start with **N-01** (`z` emits a fixed `Z` literal and silently
+**Direction changed (2026-09-12, later):** gotime is explicitly off the critical path —
+the spec now leads and the implementation syncs later. The priority is a best-in-class
+format design, not incremental repair. Three decisions were taken: **clean slate**
+(1.0 compatibility is not a constraint), **en-US core with a locale extension point**,
+and **`hh` = 24-hour clock**.
+
+The design answer lives in **[DESIGN.md](DESIGN.md)** (NITES 2.0 draft), with computed
+conformance vectors in [conformance/vectors.json](conformance/vectors.json). Its §13
+maps every finding below to the design decision that resolves it — 26 of the N- and
+D-series items are answered there and should be closed as part of adopting it, not
+fixed individually.
+
+**Next action:** review DESIGN.md, especially its §16 open questions (`g` for the
+12-hour clock, `j` for day-of-year, dropping loose ISO week fields, `v`/`vv` for zone
+names). The I-series (gotime drift) is deliberately parked until the design settles.
+
+The sequence below predates this change and applies to NITES 1.0. Items it lists that
+DESIGN.md already answers are superseded; **P-**, **B-** and the remaining **D-** items
+(prose, prior art, build toolchain) are unaffected and still stand on their own.
+
+**Superseded next action:** Start with **N-01** (`z` emits a fixed `Z` literal and silently
 falsifies the instant for every non-UTC time). It is the highest-severity finding, it
 is spec-level rather than an implementation slip, and it sits in the most commonly
 written layout shape.
