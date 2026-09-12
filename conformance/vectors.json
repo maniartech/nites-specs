@@ -297,5 +297,42 @@
       "expected": "1773488366535",
       "intrinsic": true
     }
+  ],
+  "escaping_examples": [
+    {
+      "layout": "[[yyyy-mm-dd hh:ii:ss]]",
+      "expected": "[2026-03-14 17:09:26]",
+      "note": "doubled brackets emit literal brackets -- the common log-timestamp shape"
+    },
+    {
+      "layout": "[[]]",
+      "expected": "[]",
+      "note": "doubled brackets with nothing between them"
+    },
+    {
+      "layout": "dddd['s]",
+      "expected": "Saturday's",
+      "note": "apostrophe is a non-letter, so it needs no escaping inside the run"
+    },
+    {
+      "layout": "hh[h] ii[m]",
+      "expected": "17h 09m",
+      "note": "single letters as text"
+    },
+    {
+      "layout": "20yy",
+      "expected": "2026",
+      "note": "digits are always literal"
+    },
+    {
+      "layout": "[a]]b]",
+      "expected": "a]b",
+      "note": "inside a run, ]] is a literal ] and a lone ] closes"
+    },
+    {
+      "layout": "[a[b]",
+      "expected": "a[b",
+      "note": "inside a run, [ needs no escaping -- runs do not nest"
+    }
   ]
 }

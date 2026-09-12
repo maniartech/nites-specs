@@ -330,8 +330,8 @@ One mechanism, and a lighter burden than it first appears.
 1. **Every non-letter is already literal.** Digits, `-`, `/`, `:`, `.`, `,`, `'`, space
    and the rest need no escaping at all.
 2. **Letters meant as text go in square brackets.** `[T]`, `[GMT]`, `[Week]`.
-3. **`[[` and `]]`** emit a literal `[` and `]`.
-4. **An unterminated bracket is an error.**
+3. **To emit a bracket as text, double it.** `[[` is `[`, `]]` is `]`.
+4. **An unterminated `[`, or an unmatched `]`, is an error.**
 
 There is no backslash escape and no quote escape. 1.0 had backslashes; they were unusable
 for anything longer than one character (seven escapes to write one word) and
@@ -353,6 +353,37 @@ The apostrophe in the last line is a non-letter, so it needs nothing either.
 
 **All digits are literal**, which 1.0 could not say — it had spent `0` and `9` on
 fractional seconds. So `20yy` is `2026`, and `hh:ii` needs no escaping anywhere.
+
+### Escaping the brackets themselves
+
+Double it. That is the whole rule, and it reads the way you would guess:
+
+```
+[[yyyy-mm-dd hh:ii:ss]]   ->  [2026-03-14 17:09:26]
+[[]]                      ->  []
+```
+
+The first is the shape most people actually need — a bracketed timestamp, which is how
+most log lines are written.
+
+Precisely, the rule is positional, which is what keeps it unambiguous:
+
+| | `[` | `]` |
+|---|---|---|
+| **outside** a run | `[[` is a literal `[`; a single `[` opens a run | `]]` is a literal `]`; a single `]` is an **error** — nothing to close |
+| **inside** a run | literal, always — runs do not nest, so no escaping needed | `]]` is a literal `]`; a single `]` closes the run |
+
+```
+[a[b]    ->  a[b      inside a run, [ needs no escaping
+[a]]b]   ->  a]b      inside a run, ]] is a literal ]
+```
+
+A single character of lookahead decides every case, so the scanner stays one forward
+pass with no backtracking — the same property that makes runs unsplittable (§6).
+
+An unmatched `]` is an error rather than a literal for the reason in A4: brackets
+essentially never appear as text in a date format, so strictness costs nothing real and
+catches `[GMT]]` written by mistake.
 
 ### Why brackets rather than quotes
 
@@ -396,8 +427,12 @@ field-letter  = "y" | "q" | "m" | "d" | "j"
               | "z" | "o" | "v" ;
 
 bracketed     = "[" { char - "]" | "]]" } "]" ;
-literal       = char - letter - "[" ;
+literal       = char - letter - "[" - "]"
+              | "[[" | "]]" ;
 ```
+
+`[[` and `]]` are literal brackets wherever they appear; a lone `]` outside a bracketed
+run is an error (§5).
 
 ### A run is never split
 
@@ -449,7 +484,7 @@ offending token and **SHOULD** name the rule or the rung they wanted.
    no name form."*
 5. **Misapplied modifier.** `mmu` (uppercase on a numeric), `ddt` (ordinal on width 2),
    `aa` (*"Did you mean `au`?"*).
-6. **Unterminated bracket.**
+6. **Unterminated `[`, or unmatched `]`.** *"Unclosed literal. To emit a bracket as text, double it: `[[` or `]]`."*
 7. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them —
    `md` cannot be parsed, since `712` could be 7/12 or 71/2. This is an error even in
    format-only use, so a layout never formats correctly but fails to parse. Fixed-width
@@ -586,6 +621,18 @@ Modifiers:
 | `mmmu` | `MAR` | uppercase modifier |
 | `ddddu` | `SATURDAY` | uppercase modifier |
 | `au` | `PM` | uppercase modifier |
+
+### Literals and escaping
+
+| Layout | Expected | Note |
+|---|---|---|
+| `[[yyyy-mm-dd hh:ii:ss]]` | `[2026-03-14 17:09:26]` | doubled brackets emit literal brackets -- the common log-timestamp shape |
+| `[[]]` | `[]` | doubled brackets with nothing between them |
+| `dddd['s]` | `Saturday's` | apostrophe is a non-letter, so it needs no escaping inside the run |
+| `hh[h] ii[m]` | `17h 09m` | single letters as text |
+| `20yy` | `2026` | digits are always literal |
+| `[a]]b]` | `a]b` | inside a run, ]] is a literal ] and a lone ] closes |
+| `[a[b]` | `a[b` | inside a run, [ needs no escaping -- runs do not nest |
 
 A conforming implementation MUST reproduce this table exactly, and MUST reject every
 error case in §7.

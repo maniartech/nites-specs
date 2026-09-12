@@ -29,13 +29,20 @@ type Layout struct {
 	Intrinsic  bool   `json:"intrinsic,omitempty"`
 }
 
+type Example struct {
+	Layout   string `json:"layout"`
+	Expected string `json:"expected"`
+	Note     string `json:"note"`
+}
+
 type Suite struct {
-	Spec      string   `json:"spec"`
-	Reference string   `json:"reference_instant"`
-	Zone      string   `json:"zone"`
-	UTC       string   `json:"reference_instant_utc"`
-	Vectors   []Vector `json:"specifiers"`
-	Layouts   []Layout `json:"named_layouts"`
+	Spec      string    `json:"spec"`
+	Reference string    `json:"reference_instant"`
+	Zone      string    `json:"zone"`
+	UTC       string    `json:"reference_instant_utc"`
+	Vectors   []Vector  `json:"specifiers"`
+	Layouts   []Layout  `json:"named_layouts"`
+	Examples  []Example `json:"escaping_examples"`
 }
 
 func main() {
@@ -116,12 +123,26 @@ func main() {
 		{"epochmilli", "", fmt.Sprintf("%d", t.UnixMilli()), true},
 	}
 
+	ex := []Example{
+		{"[[yyyy-mm-dd hh:ii:ss]]", "[" + t.Format("2006-01-02 15:04:05") + "]",
+			"doubled brackets emit literal brackets -- the common log-timestamp shape"},
+		{"[[]]", "[]", "doubled brackets with nothing between them"},
+		{"dddd['s]", t.Format("Monday") + "'s",
+			"apostrophe is a non-letter, so it needs no escaping inside the run"},
+		{"hh[h] ii[m]", fmt.Sprintf("%02dh %02dm", t.Hour(), t.Minute()),
+			"single letters as text"},
+		{"20yy", "20" + fmt.Sprintf("%02d", t.Year()%100),
+			"digits are always literal"},
+		{"[a]]b]", "a]b", "inside a run, ]] is a literal ] and a lone ] closes"},
+		{"[a[b]", "a[b", "inside a run, [ needs no escaping -- runs do not nest"},
+	}
+
 	s := Suite{
 		"NITES 2.0-draft",
 		t.Format("2006-01-02T15:04:05.999999999Z07:00"),
 		loc.String(),
 		t.UTC().Format("2006-01-02T15:04:05.999999999Z"),
-		v, l,
+		v, l, ex,
 	}
 	b, _ := json.MarshalIndent(s, "", "  ")
 	os.WriteFile("vectors.json", append(b, '\n'), 0644)
