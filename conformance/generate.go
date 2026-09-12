@@ -1,7 +1,9 @@
-// Command generate emits conformance/vectors.json for NITES 2.0 (see ../DESIGN.md §11).
+// Command generate emits conformance/vectors.json for NITES 2.0 (see ../DESIGN.md).
 //
-// Values are computed from Go's time package rather than hand-written, so the
-// conformance table cannot drift from arithmetic error. Run: go run ./conformance
+// Every expected value is computed from Go's time package rather than written by hand,
+// so the conformance table cannot drift from arithmetic error.
+//
+// Run from the repo root:  go run ./conformance
 package main
 
 import (
@@ -53,8 +55,7 @@ func main() {
 	isoY, isoW := t.ISOWeek()
 
 	v := []Vector{
-		{"y", fmt.Sprintf("%d", t.Year()), "year, no padding", false},
-		{"yy", fmt.Sprintf("%02d", t.Year()%100), "last two digits; the only truncating specifier", false},
+		{"yy", fmt.Sprintf("%02d", t.Year()%100), "2 digits; width 1 and 3 are errors", false},
 		{"yyyy", fmt.Sprintf("%04d", t.Year()), "year padded to 4", false},
 		{"q", fmt.Sprintf("%d", q), "quarter; derived field", true},
 		{"qq", fmt.Sprintf("%02d", q), "", true},
@@ -68,10 +69,8 @@ func main() {
 		{"dd", fmt.Sprintf("%02d", t.Day()), "", false},
 		{"j", fmt.Sprintf("%d", t.YearDay()), "day of year", false},
 		{"jjj", fmt.Sprintf("%03d", t.YearDay()), "day of year padded to 3", false},
-		{"w", fmt.Sprintf("%d", isoWd), "ISO weekday number, 1=Monday", true},
-		{"ww", fmt.Sprintf("%02d", isoWd), "", true},
-		{"www", t.Format("Mon"), "short name, en-US", true},
-		{"wwww", t.Format("Monday"), "full name, en-US", true},
+		{"ddd", t.Format("Mon"), "weekday short name, en-US", true},
+		{"dddd", t.Format("Monday"), "weekday full name, en-US", true},
 		{"h", fmt.Sprintf("%d", t.Hour()), "24-hour clock", false},
 		{"hh", fmt.Sprintf("%02d", t.Hour()), "24-hour clock, padded", false},
 		{"g", fmt.Sprintf("%d", h12), "12-hour clock", false},
@@ -91,7 +90,7 @@ func main() {
 		{"dt", "14th", "ordinal modifier, en-US", true},
 		{"mt", "3rd", "ordinal modifier, en-US", true},
 		{"mmmu", strings.ToUpper(t.Format("Jan")), "uppercase modifier", false},
-		{"wwwwu", strings.ToUpper(t.Format("Monday")), "uppercase modifier", true},
+		{"ddddu", strings.ToUpper(t.Format("Monday")), "uppercase modifier", true},
 		{"au", strings.ToUpper(t.Format("PM")), "uppercase modifier", false},
 	}
 	for _, n := range []int{1, 2, 3, 6, 9} {
@@ -99,14 +98,14 @@ func main() {
 	}
 
 	l := []Layout{
-		{"iso", "yyyy-mm-dd'T'hh:ii:ssz", t.Format("2006-01-02T15:04:05Z07:00"), false},
+		{"iso", "yyyy-mm-dd[T]hh:ii:ssz", t.Format("2006-01-02T15:04:05Z07:00"), false},
 		{"isodate", "yyyy-mm-dd", t.Format("2006-01-02"), false},
 		{"isotime", "hh:ii:ss", t.Format("15:04:05"), false},
-		{"isomilli", "yyyy-mm-dd'T'hh:ii:ss.fffz", t.Format("2006-01-02T15:04:05.000Z07:00"), false},
-		{"isonano", "yyyy-mm-dd'T'hh:ii:ss.fffffffffz", t.Format("2006-01-02T15:04:05.000000000Z07:00"), false},
+		{"isomilli", "yyyy-mm-dd[T]hh:ii:ss.fffz", t.Format("2006-01-02T15:04:05.000Z07:00"), false},
+		{"isonano", "yyyy-mm-dd[T]hh:ii:ss.fffffffffz", t.Format("2006-01-02T15:04:05.000000000Z07:00"), false},
 		{"sql", "yyyy-mm-dd hh:ii:ss", t.Format("2006-01-02 15:04:05"), false},
 		{"compact", "yyyymmddhhiiss", t.Format("20060102150405"), false},
-		{"http", "www', 'dd mmm yyyy hh:ii:ss' GMT'", t.UTC().Format("Mon, 02 Jan 2006 15:04:05 GMT"), false},
+		{"http", "ddd, dd mmm yyyy hh:ii:ss [GMT]", t.UTC().Format("Mon, 02 Jan 2006 15:04:05 GMT"), false},
 		{"kitchen", "g:ii a", strings.ToLower(t.Format("3:04 PM")), false},
 		{"stamp", "mmm ddb hh:ii:ss", t.Format("Jan _2 15:04:05"), false},
 		{"longdate", "mmmm d, yyyy", t.Format("January 2, 2006"), false},

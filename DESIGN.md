@@ -187,7 +187,7 @@ unconditional `Z` — it is removed rather than shipped with a warning.
 ### The two deliberate exceptions to A3
 
 1. **Widths 3 and 4 select names** on fields that have names (`mmm`→`Mar`,
-   `mmmm`→`March`, `www`→`Sat`, `wwww`→`Saturday`, `qqq`→`Q1`). A three-digit month is
+   `mmmm`→`March`, `ddd`→`Sat`, `dddd`→`Saturday`, `qqq`→`Q1`). A three-digit month is
    meaningless, so no hack is lost, and this is the most universally recognised
    convention in the field — Java, C#, LDML, Excel, Moment and day.js all share it.
    Breaking it to satisfy a rule would cost more than the rule is worth.
@@ -202,18 +202,29 @@ answer they expected from every other language they have used.
 
 ## 4. Specifiers
 
-Case-insensitive. Repetition count is the minimum zero-padded width unless the row says
-otherwise. Values shown are for the reference instant of §11:
-**2026-03-14T17:09:26.535897932+05:30** (a Saturday, day 73, Q1).
+Case-insensitive. The ladder is uniform:
+
+| Repetition | Meaning |
+|---|---|
+| 1 | the number, unpadded |
+| 2 | the number, zero-padded to 2 |
+| 3 | the **short name** (3 letters), where the unit has one |
+| 4 | the **full name**, where the unit has one |
+
+Three m's give the three-letter month. Three d's give the three-letter day. That is the
+whole rule, and it is the rule the grid is hacked along (§3).
+
+Each unit declares which rungs it uses. Unused rungs are errors — never silently split
+into smaller tokens (§6). Values below are for the reference instant of §11,
+**2026-03-14T17:09:26.535897932+05:30**: a Saturday, day 73, Q1.
 
 ### Date
 
-| Token | Output | Field | Notes |
+| Token | Output | Unit | Notes |
 |---|---|---|---|
-| `y` | `2026` | year | no padding |
-| `yy` | `26` | year | last two digits — **the only truncating specifier** |
-| `yyyy` | `2026` | year | padded to 4 |
-| `q` | `1` | quarter | derived; see §9 |
+| `yy` | `26` | year | 2 digits — **the only truncating specifier** |
+| `yyyy` | `2026` | year | 4 digits |
+| `q` | `1` | quarter | |
 | `qq` | `01` | quarter | |
 | `qqq` | `Q1` | quarter | short name |
 | `qqqq` | `1st quarter` | quarter | full name |
@@ -221,20 +232,33 @@ otherwise. Values shown are for the reference instant of §11:
 | `mm` | `03` | month | |
 | `mmm` | `Mar` | month | short name |
 | `mmmm` | `March` | month | full name |
-| `d` | `14` | day of month | |
-| `dd` | `14` | day of month | |
+| `d` | `14` | day | day of month |
+| `dd` | `14` | day | day of month |
+| `ddd` | `Sat` | day | **short name — the weekday** |
+| `dddd` | `Saturday` | day | full name — the weekday |
 | `j` | `73` | day of year | |
 | `jjj` | `073` | day of year | padded to 3 |
-| `w` | `6` | weekday | **ISO numbering, 1 = Monday** |
-| `ww` | `06` | weekday | |
-| `www` | `Sat` | weekday | short name |
-| `wwww` | `Saturday` | weekday | full name |
 
-`yyy` is an error — the year has three meaningful widths, not four.
+**The year has no rungs 1 and 3.** A one-digit year is the useless "last digit of the
+year" that 1.0 shipped; a three-digit year is never correct. Both are errors. The year's
+two rungs are the two widths that exist in the world, and the repetition count equals the
+output width exactly — `yy` is 2 characters, `yyyy` is 4.
+
+**`ddd`/`dddd` are the weekday**, because the weekday is the day's *name*: the 14th of
+March 2026 *is* Saturday, exactly as month 3 *is* March. This is the C#, Excel, VBA and
+Moment convention, so it is already in most developers' fingers, and it is why there is
+no separate weekday letter — a unit gets one letter, and its name lives on rungs 3 and 4.
+
+Note the distinction from 1.0. Rendering a unit as a **name** instead of a number is a
+rendering change, and is fine. 1.0's `ddd` switched from day-of-month to day-of-*year* —
+a different unit, with no signal. That is what A3 forbids.
+
+Day-of-year keeps its own letter precisely because it is a different unit, not a
+rendering of the day.
 
 ### Time
 
-| Token | Output | Field | Notes |
+| Token | Output | Unit | Notes |
 |---|---|---|---|
 | `h` | `17` | hour | **24-hour clock** |
 | `hh` | `17` | hour | 24-hour clock, padded |
@@ -245,14 +269,17 @@ otherwise. Values shown are for the reference instant of §11:
 | `s` | `26` | second | |
 | `ss` | `26` | second | |
 | `f` … `fffffffff` | `5` … `535897932` | fractional second | width = digit count, 1–9 |
-| `a` | `pm` | am/pm | use `au` for `PM` |
+| `a` | `pm` | am/pm | `au` gives `PM` |
+
+Time units have no names, so they use rungs 1 and 2 only — except the fraction, which is
+purely a width and runs to 9.
 
 The decimal point is written by the author: `hh:ii:ss.fff`. It is a literal, not part of
-the specifier, so formats that separate the fraction differently remain expressible.
+the specifier.
 
 ### Zone
 
-Three representations, three letters, each with a two-step ladder.
+Three representations, three letters, two rungs each.
 
 | Token | Output | Meaning |
 |---|---|---|
@@ -261,7 +288,7 @@ Three representations, three letters, each with a two-step ladder.
 | `o` | `+05:30` | numeric offset, extended — never emits `Z` |
 | `oo` | `+0530` | numeric offset, basic |
 | `v` | `IST` | zone abbreviation — **format-only**, ambiguous on input |
-| `vv` | `Asia/Kolkata` | IANA zone identifier — the only unambiguous, round-trippable zone form |
+| `vv` | `Asia/Kolkata` | IANA identifier — the only unambiguous, round-trippable zone form |
 
 There is deliberately **no hours-only offset form.** It is lossy for India, Nepal, Iran,
 Newfoundland, Chatham and parts of Australia, and it cannot round-trip.
@@ -272,48 +299,83 @@ A field token may carry exactly one trailing modifier letter.
 
 | Modifier | Effect | Valid on | Example |
 |---|---|---|---|
-| `b` | blank-pad instead of zero-pad | numeric tokens of width ≥ 2 | `iib` → `" 9"` |
-| `t` | ordinal | numeric tokens of width 1 | `dt` → `14th`, `mt` → `3rd` |
-| `u` | uppercase | name-producing tokens only | `mmmu` → `MAR`, `wwwwu` → `SATURDAY`, `au` → `PM` |
+| `b` | blank-pad instead of zero-pad | numeric tokens, width ≥ 2 | `iib` → `" 9"` |
+| `t` | ordinal | numeric tokens, width 1 | `dt` → `14th`, `mt` → `3rd` |
+| `u` | uppercase | name-producing tokens only | `mmmu` → `MAR`, `ddddu` → `SATURDAY`, `au` → `PM` |
 
 Modifiers bind greedily, so `au` is the uppercase am/pm marker. To write a literal `u`
-after `a`, quote it: `a'u'`.
+after `a`, bracket it: `a[u]`.
 
-`t` is **format-only** and **en-US** in v1 — see §10.
+`t` is format-only and en-US in v1 (§10).
 
 ### Reserved
 
-`b`, `t` and `u` are modifier letters only: they are valid immediately after a field
-token and an error anywhere else. `c`, `e`, `k`, `l`, `n`, `p`, `r`, `x` and every other
-ASCII letter are unassigned, and using one where a specifier is expected is an error
-(A4); to emit any of them as text, quote it. Reserving them now means a future version can assign them without breaking
+`b`, `t` and `u` are modifier letters only: valid immediately after a field token, an
+error anywhere else. `c`, `e`, `k`, `l`, `n`, `p`, `r`, `w`, `x` and every other ASCII
+letter are unassigned; using one where a specifier is expected is an error (A4). To emit
+any letter as text, bracket it (§5).
+
+Reserving the unused letters now means a future version can assign them without breaking
 anyone — the mistake 1.0 made by leaving the alphabet open.
+
+**There is no standalone weekday number.** It survives inside `isoweekdate`
+(`2026-W11-6`), the only context where it is unambiguous.
 
 ---
 
-## 5. Literals and quoting
+## 5. Literals and escaping
 
-- Any character that is not an ASCII letter is a literal: digits, `-`, `/`, `:`, `.`,
-  space, and so on. `yyyy-mm-dd` needs no quoting.
-- Any run of text may be quoted with single quotes: `'T'`, `'GMT'`, `'Week'`.
-- A literal apostrophe is `''`.
-- An unterminated quote is an error.
+One mechanism, and a lighter burden than it first appears.
 
-This is the LDML / Java `DateTimeFormatter` / C# convention, so anyone who has written
-an ICU or Java pattern already knows it — which is the point.
+1. **Every non-letter is already literal.** Digits, `-`, `/`, `:`, `.`, `,`, `'`, space
+   and the rest need no escaping at all.
+2. **Letters meant as text go in square brackets.** `[T]`, `[GMT]`, `[Week]`.
+3. **`[[` and `]]`** emit a literal `[` and `]`.
+4. **An unterminated bracket is an error.**
+
+There is no backslash escape and no quote escape. 1.0 had backslashes; they were unusable
+for anything longer than one character (seven escapes to write one word) and
+architecturally broken besides. Two escaping mechanisms would mean two rules to learn and
+an interaction to get wrong.
+
+Because of rule 1, you bracket letters and only when they are text:
 
 ```
-yyyy-mm-dd'T'hh:ii:ssz     ->  2026-03-14T17:09:26+05:30
-wwww', 'd mmmm yyyy        ->  Saturday, 14 March 2026
-'Week' ww                  ->  Week 06      <- legal, but ww is the WEEKDAY number
+yyyy-mm-dd[T]hh:ii:ssz            ->  2026-03-14T17:09:26+05:30
+dddd, d mmmm yyyy                 ->  Saturday, 14 March 2026
+ddd, dd mmm yyyy hh:ii:ss [GMT]   ->  Sat, 14 Mar 2026 11:39:26 GMT
+hh[h] ii[m]                       ->  17h 09m
+dddd['s]                          ->  Saturday's
 ```
 
-The third line is worth dwelling on. It compiles and it is almost certainly not what the
-author meant — there is no week-of-year specifier (§8), so `ww` is the ISO weekday. This
-is the one place the language will still let you write a misleading layout, and it is the
-strongest argument for reaching for a named layout instead.
+The commas and spaces need no brackets. Only `GMT`, the `T`, and the trailing letters do.
+The apostrophe in the last line is a non-letter, so it needs nothing either.
 
-Because digits are always literal, `hh'h'ii'm'` and `yyyymmdd` both work as written.
+**All digits are literal**, which 1.0 could not say — it had spent `0` and `9` on
+fractional seconds. So `20yy` is `2026`, and `hh:ii` needs no escaping anywhere.
+
+### Why brackets rather than quotes
+
+Single quotes are the LDML, Java `DateTimeFormatter`, ICU and C# convention, and that was
+the earlier proposal here. Brackets win on two grounds.
+
+**Host-language collision.** `'`, `"` and the backtick are all string delimiters in some
+host language — JavaScript, Python, PHP, Ruby, Go raw strings. A layout is written as a
+string constant, so a quote delimiter forces a second layer of escaping in exactly the
+languages NITES most wants to reach. `[` and `]` are string delimiters nowhere.
+
+**Prior art that is actually closer.** Moment.js and day.js use `[...]` for literals, and
+NITES 2.0 has converged on the Moment family anyway — `yyyy-mm-dd` tokens, `ddd`/`dddd`
+for the weekday. Brackets make the language consistent with its nearest relative rather
+than novel.
+
+They also remove a genuinely awkward corner. Under quote escaping, a possessive is
+`dddd'''s'` — the weekday, a doubled quote for the apostrophe, then a quoted `s` because
+bare `s` is the seconds specifier. With brackets it is `dddd['s]`.
+
+The one cost: Java's `DateTimeFormatterBuilder` uses `[...]` for *optional sections*, so a
+Java developer may read brackets as optionality. NITES has no optional sections, so there
+is no ambiguity inside the language, but it is worth a line in the migration notes.
 
 ---
 
@@ -323,56 +385,95 @@ Input is folded to lower case before tokenizing.
 
 ```ebnf
 layout        = { token } ;
-token         = field | quoted | literal ;
+token         = field | bracketed | literal ;
 
 field         = run [ modifier ] ;
-run           = field-letter { field-letter } ;   (* all the same letter *)
+run           = field-letter { same-field-letter } ;
 modifier      = "b" | "t" | "u" ;
 
-field-letter  = "y" | "q" | "m" | "d" | "j" | "w"
+field-letter  = "y" | "q" | "m" | "d" | "j"
               | "h" | "g" | "i" | "s" | "f" | "a"
               | "z" | "o" | "v" ;
 
-quoted        = "'" { char - "'" | "''" } "'" ;
-literal       = char - letter - "'" ;
+bracketed     = "[" { char - "]" | "]]" } "]" ;
+literal       = char - letter - "[" ;
 ```
 
-Tokenizing is greedy on the run, then greedy on the modifier. Because a run is one
-repeated letter, there is no longest-match ambiguity of the kind that produced 1.0's
-`mb` → `7b` corruption.
+### A run is never split
+
+**A maximal run of one letter is always a single token.** If that letter does not use
+that rung (§4), it is an error — the run is *never* re-read as a combination of shorter
+tokens.
+
+This rule exists because the alternative silently corrupts. Without it, a tokenizer that
+backtracks to the longest *defined* prefix produces:
+
+```
+hhh    ->  hh + h      ->  "1717"
+sss    ->  ss + s      ->  "2626"
+iii    ->  ii + i      ->  "099"
+mmmmm  ->  mmmm + m    ->  "March3"
+```
+
+`"1717"` reads as a plausible time and would pass code review. This is not hypothetical:
+it is the exact mechanism behind 1.0's `hhh` → `"022"`, which was `hh`→`"02"` plus
+`h`→`"2"` concatenated (REVIEW.md **I-02**).
+
+It also makes the tokenizer *simpler*, not more complex. Taking a run of identical
+characters is a single forward scan with no dictionary; longest-defined-prefix matching
+requires backtracking against the width table while scanning. No-split is both safer and
+cheaper.
+
+Gaps in a ladder are therefore harmless. The year uses only rungs 2 and 4 (§4), and `yyy`
+is simply an error rather than a mis-read.
 
 ---
 
 ## 7. Compile-time errors
 
-A layout is compiled once and cached. These are all detected then, not at format time.
+A layout is compiled once and cached, so these are detected then — not per call, and
+never at format time.
 
-These are the 404s of the grid (§3). Every one of them exists because a reader hacked a
-layout in a reasonable direction and landed on a cell that does not exist — so every one
-MUST name the rule that was broken and, where possible, the cell they wanted.
+These are the 404s of the grid (§3). Each exists because a reader hacked a layout in a
+reasonable direction and landed on a rung that does not exist, so each **MUST** name the
+offending token and **SHOULD** name the rule or the rung they wanted.
 
-1. **Unknown letter.** `p` where a specifier is expected. *"Unknown specifier 'p'. To
-   emit it as text, quote it: 'p'."*
-2. **Invalid width.** `hhhh`. *"Hour takes `h` or `hh` (24-hour), or `g`/`gg`
-   (12-hour)."*
-3. **Wrong cell, right instinct.** `ddd`. *"Day of month is `d` or `dd`. Day of year is
-   `jjj`."* This is the single most important error in the language: in 1.0 the same
-   layout silently returned a different field.
-4. **Cell does not exist.** `yt`. *"Ordinals apply to day, month and quarter."*
+1. **Unused rung.** `hhh`. *"Hour is `h` or `hh` (24-hour clock). For the 12-hour clock
+   use `g`/`gg`. NITES 1.0 used `hhhh` for 24-hour."* This is the likeliest typo in the
+   language — everyone arrives from `HH` or from 1.0 — so it earns a bespoke message that
+   names the migration.
+2. **Unused rung, no name form.** `yyy`. *"Year is `yy` or `yyyy`."*
+3. **Unknown letter.** `p` where a specifier is expected. *"Unknown specifier 'p'. To
+   emit it as text, bracket it: `[p]`."*
+4. **Rung exists but the unit has no name.** `sss`. *"Second is `s` or `ss`; seconds have
+   no name form."*
 5. **Misapplied modifier.** `mmu` (uppercase on a numeric), `ddt` (ordinal on width 2),
-   `aa` (use `au`). *"Did you mean `au`?"*
-6. **Unterminated quote.**
-7. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them,
-   e.g. `md`, cannot be parsed unambiguously — `712` could be 7/12 or 71/2. This is an
-   error even in format-only use, so that a layout never formats correctly but fails to
-   parse. Fixed-width runs are unaffected: `yyyymmdd` is legal.
+   `aa` (*"Did you mean `au`?"*).
+6. **Unterminated bracket.**
+7. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them —
+   `md` cannot be parsed, since `712` could be 7/12 or 71/2. This is an error even in
+   format-only use, so a layout never formats correctly but fails to parse. Fixed-width
+   runs are unaffected: `yyyymmdd` is legal.
 8. **Format-only specifier in a parsing layout.** `t`-modified tokens and `v`.
 
-Error messages are part of the specification, not an implementation nicety. A conforming
-implementation **MUST** name the offending token and **SHOULD** name the rule or suggest
-the correct cell. A hackable system is only hackable if failed hacks teach — an error
-that says only *"invalid format"* leaves the reader no better off than the silent
-corruption it replaced.
+Error messages are part of the specification, not an implementation nicety. A hackable
+system is only hackable if failed hacks teach; *"invalid format"* leaves the reader no
+better off than the silent corruption it replaced.
+
+### Where the error surfaces
+
+Rejecting bad layouts requires an error channel, which a bare `Format(t, layout) string`
+does not have. The idiomatic shape already exists and needs no invention:
+
+```
+Compile(layout) (Layout, error)     // checked
+MustCompile(layout) Layout          // panics — for constants
+```
+
+This is `regexp`, and it matches what implementations already do: layouts are compiled
+once and cached, so `Compile` is the honest name for a step that is happening anyway.
+Panicking on an invalid *constant* is correct behaviour — it fails on first call in
+development rather than silently in production with wrong data.
 
 ---
 
@@ -401,7 +502,8 @@ different instants in different languages.
   mode.
 - **No implicit whitespace flexibility.** A space in the layout matches exactly one
   space.
-- **Derived fields.** `q`, `w` and the name forms of `m` are *derived*: on input they are
+- **Derived fields.** `q`, the name forms of `d` (the weekday) and the name forms of `m`
+  are *derived*: on input they are
   validated for consistency but cannot themselves determine the date. `j` (day of year)
   **can** — `yyyy-jjj` is the ISO ordinal date and parses fully.
 - **Round-trip guarantee.** For any layout composed solely of round-trippable
@@ -450,43 +552,43 @@ Its UTC equivalent is `2026-03-14T11:39:26.535897932Z`; `unix` is `1773488366`.
 
 ### Expected output, every specifier
 
-All values below were computed, not hand-derived.
+All values below were computed, not hand-derived — see
+[conformance/vectors.json](conformance/vectors.json) and its generator.
 
 | Token | Expected | Token | Expected |
 |---|---|---|---|
-| `y` | `2026` | `h` | `17` |
-| `yy` | `26` | `hh` | `17` |
-| `yyyy` | `2026` | `g` | `5` |
-| `q` | `1` | `gg` | `05` |
-| `qq` | `01` | `i` | `9` |
-| `qqq` | `Q1` | `ii` | `09` |
-| `qqqq` | `1st quarter` | `s` | `26` |
-| `m` | `3` | `ss` | `26` |
-| `mm` | `03` | `f` | `5` |
-| `mmm` | `Mar` | `fff` | `535` |
-| `mmmm` | `March` | `ffffff` | `535897` |
-| `d` | `14` | `fffffffff` | `535897932` |
-| `dd` | `14` | `a` | `pm` |
-| `j` | `73` | `z` | `+05:30` |
-| `jjj` | `073` | `zz` | `+0530` |
-| `w` | `6` | `o` | `+05:30` |
-| `ww` | `06` | `oo` | `+0530` |
-| `www` | `Sat` | `v` | `IST` |
-| `wwww` | `Saturday` | `vv` | `Asia/Kolkata` |
+| `yy` | `26` | `g` | `5` |
+| `yyyy` | `2026` | `gg` | `05` |
+| `q` | `1` | `i` | `9` |
+| `qq` | `01` | `ii` | `09` |
+| `qqq` | `Q1` | `s` | `26` |
+| `qqqq` | `1st quarter` | `ss` | `26` |
+| `m` | `3` | `a` | `pm` |
+| `mm` | `03` | `z` | `+05:30` |
+| `mmm` | `Mar` | `zz` | `+0530` |
+| `mmmm` | `March` | `o` | `+05:30` |
+| `d` | `14` | `oo` | `+0530` |
+| `dd` | `14` | `v` | `IST` |
+| `j` | `73` | `vv` | `Asia/Kolkata` |
+| `jjj` | `073` | `f` | `5` |
+| `ddd` | `Sat` | `ff` | `53` |
+| `dddd` | `Saturday` | `fff` | `535` |
+| `h` | `17` | `ffffff` | `535897` |
+| `hh` | `17` | `fffffffff` | `535897932` |
 
 Modifiers:
 
 | Token | Expected | Note |
 |---|---|---|
-| `iib` | `" 9"` | blank-pad (leading space) |
-| `dt` | `14th` | ordinal |
-| `mt` | `3rd` | ordinal |
-| `mmmu` | `MAR` | uppercase |
-| `wwwwu` | `SATURDAY` | uppercase |
-| `au` | `PM` | uppercase |
+| `iib` | ` 9` | blank-pad modifier |
+| `dt` | `14th` | ordinal modifier, en-US |
+| `mt` | `3rd` | ordinal modifier, en-US |
+| `mmmu` | `MAR` | uppercase modifier |
+| `ddddu` | `SATURDAY` | uppercase modifier |
+| `au` | `PM` | uppercase modifier |
 
-A conforming implementation MUST reproduce this table exactly. It SHOULD ship it as
-machine-readable vectors so the check runs in CI rather than by eye.
+A conforming implementation MUST reproduce this table exactly, and MUST reject every
+error case in §7.
 
 ---
 
@@ -497,28 +599,29 @@ written in NITES itself so it is checkable — not in prose.
 
 | Name | Definition | Output at the reference instant |
 |---|---|---|
-| `iso` | `yyyy-mm-dd'T'hh:ii:ssz` | `2026-03-14T17:09:26+05:30` |
+| `iso` | `yyyy-mm-dd[T]hh:ii:ssz` | `2026-03-14T17:09:26+05:30` |
 | `isodate` | `yyyy-mm-dd` | `2026-03-14` |
 | `isotime` | `hh:ii:ss` | `17:09:26` |
-| `isomilli` | `yyyy-mm-dd'T'hh:ii:ss.fffz` | `2026-03-14T17:09:26.535+05:30` |
-| `isonano` | `yyyy-mm-dd'T'hh:ii:ss.fffffffffz` | `2026-03-14T17:09:26.535897932+05:30` |
+| `isomilli` | `yyyy-mm-dd[T]hh:ii:ss.fffz` | `2026-03-14T17:09:26.535+05:30` |
+| `isonano` | `yyyy-mm-dd[T]hh:ii:ss.fffffffffz` | `2026-03-14T17:09:26.535897932+05:30` |
 | `sql` | `yyyy-mm-dd hh:ii:ss` | `2026-03-14 17:09:26` |
 | `compact` | `yyyymmddhhiiss` | `20260314170926` |
-| `http` | `www', 'dd mmm yyyy hh:ii:ss' GMT'` | `Sat, 14 Mar 2026 11:39:26 GMT` |
+| `http` | `ddd, dd mmm yyyy hh:ii:ss [GMT]` | `Sat, 14 Mar 2026 11:39:26 GMT` |
 | `kitchen` | `g:ii a` | `5:09 pm` |
 | `stamp` | `mmm ddb hh:ii:ss` | `Mar 14 17:09:26` |
 | `longdate` | `mmmm d, yyyy` | `March 14, 2026` |
 | `ordinaldate` | `yyyy-jjj` | `2026-073` |
 | `monthyear` | `yyyy-mm` | `2026-03` |
-| `isoweekdate` | *(intrinsic — see §8)* | `2026-W11-6` |
-| `unix` | *(intrinsic — integer seconds)* | `1773488366` |
-| `epochmilli` | *(intrinsic — integer milliseconds)* | `1773488366535` |
+| `isoweekdate` | *(intrinsic)* | `2026-W11-6` |
+| `unix` | *(intrinsic)* | `1773488366` |
+| `epochmilli` | *(intrinsic)* | `1773488366535` |
 
-`http` converts to UTC before formatting, per RFC 7231. That behaviour is part of the
-layout's definition, not a caller responsibility.
+`http` converts to UTC before formatting, per RFC 7231. That is part of the layout's
+definition, not a caller responsibility — note its output is `11:39:26`, not `17:09:26`.
 
-`rfc3339` is an alias for `iso`. `datetime` is an alias for `sql`. No name is defined
-twice, and no name is defined in prose.
+`rfc3339` is an alias for `iso`; `datetime` is an alias for `sql`; `epoch` is an alias
+for `unix`. No name is defined twice and no name is defined in prose — the defect that
+made 1.0's registry unusable (REVIEW.md **D-01**).
 
 ---
 
@@ -530,8 +633,8 @@ twice, and no name is defined in prose.
 | `o` = `±07` hours only | removed; offsets always carry minutes | **N-02** — lossy for ~1.5B people |
 | no IANA zone form | `vv` = `Asia/Kolkata` | **N-03** |
 | unknown token passed through | unknown letter is an error | **N-04** |
-| no escaping | single-quote literals | **N-05** |
-| `ddd` = day-of-year, `www` = weekday name | `jjj` = day-of-year; `w` family is weekday throughout | **N-06** — repetition no longer changes field |
+| no escaping | bracketed literals, `[T]` | **N-05** |
+| `ddd` = day-of-year | `jjj` = day-of-year; `ddd`/`dddd` are the day's *name*, i.e. the weekday | **N-06** — repetition changes rendering, never unit |
 | `hh` = 12-hour | `hh` = 24-hour; `gg` = 12-hour | **N-07** |
 | `0`/`9` = fraction digits | `f`×n | **N-08** |
 | convention with 7 exceptions | one ladder, two labelled exceptions | **N-09** |
@@ -552,6 +655,10 @@ twice, and no name is defined in prose.
 | no grammar | §6 | **D-05** |
 | no reference instant | §11 | **D-06** |
 | alphabet left open | unused letters reserved | **D-10** |
+| partial matches re-read as shorter tokens (`hhh`→`022`) | a run is never split; unused rungs are errors | **I-02**, **N-04** |
+| `y` = last digit of year | year uses rungs 2 and 4 only; `y` and `yyy` are errors | **N-10** |
+| separate `w` family for weekday | the day's name lives on `ddd`/`dddd`, matching C#/Excel/Moment | — |
+| no error channel | `Compile` / `MustCompile`, as `regexp` | — |
 | "hackable" asserted, never defined | defined in §3 as rule-based derivation, with loud failure as its precondition | **D-18** |
 | "intuitive" asserted flat | split into natural / intuitive / hackable, each defined and scoped | **D-18**, **D-19** |
 
@@ -584,11 +691,17 @@ Named here so they are decisions rather than omissions.
 ## 16. Open questions for review
 
 1. **`g` for the 12-hour clock** takes PHP's precedent and is the weakest mnemonic in the
-   language. The alternative was `h12`/`hh12`, which is unmistakable but introduces
-   digits into the token space and breaks A3. Worth a second opinion.
-2. **`j` for day-of-year** follows no precedent except `%j` in strftime, which is
-   probably enough.
-3. **Dropping loose week fields entirely** (§8) is the most opinionated call here. It is
-   correct for the stated goals, but it does mean NITES cannot express `2026-W11` alone.
-4. **`v`/`vv` for zone names** borrows LDML's letter. Confirm the split is the right one
-   — abbreviation at width 1, IANA id at width 2.
+   language. The alternative was `h12`/`hh12`: unmistakable, but it puts digits into the
+   token space, and digits are otherwise always literal (§5).
+2. **`j` for day-of-year** follows no precedent except strftime's `%j`, which is probably
+   enough.
+3. **Dropping loose week fields** (§8) is the most opinionated call here. It is correct
+   for the stated goals, but NITES cannot express `2026-W11` alone.
+4. **`v`/`vv` for zone names** borrows LDML's letter. Confirm the split: abbreviation at
+   rung 1, IANA identifier at rung 2.
+5. **Brackets clash with Java's optional-section syntax** (§5). NITES has no optional
+   sections so there is no internal ambiguity, but Java developers may read `[T]` as
+   "optional T". Worth a line in the migration notes.
+6. **`qqqq` = `1st quarter`** is the one full name that is not a proper noun, and it
+   overlaps conceptually with the `t` ordinal modifier. An alternative is
+   `qqqq` = `Quarter 1`.

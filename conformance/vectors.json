@@ -5,14 +5,9 @@
   "reference_instant_utc": "2026-03-14T11:39:26.535897932Z",
   "specifiers": [
     {
-      "token": "y",
-      "expected": "2026",
-      "note": "year, no padding"
-    },
-    {
       "token": "yy",
       "expected": "26",
-      "note": "last two digits; the only truncating specifier"
+      "note": "2 digits; width 1 and 3 are errors"
     },
     {
       "token": "yyyy",
@@ -79,26 +74,15 @@
       "note": "day of year padded to 3"
     },
     {
-      "token": "w",
-      "expected": "6",
-      "note": "ISO weekday number, 1=Monday",
-      "format_only": true
-    },
-    {
-      "token": "ww",
-      "expected": "06",
-      "format_only": true
-    },
-    {
-      "token": "www",
+      "token": "ddd",
       "expected": "Sat",
-      "note": "short name, en-US",
+      "note": "weekday short name, en-US",
       "format_only": true
     },
     {
-      "token": "wwww",
+      "token": "dddd",
       "expected": "Saturday",
-      "note": "full name, en-US",
+      "note": "weekday full name, en-US",
       "format_only": true
     },
     {
@@ -193,7 +177,7 @@
       "note": "uppercase modifier"
     },
     {
-      "token": "wwwwu",
+      "token": "ddddu",
       "expected": "SATURDAY",
       "note": "uppercase modifier",
       "format_only": true
@@ -232,7 +216,7 @@
   "named_layouts": [
     {
       "name": "iso",
-      "definition": "yyyy-mm-dd'T'hh:ii:ssz",
+      "definition": "yyyy-mm-dd[T]hh:ii:ssz",
       "expected": "2026-03-14T17:09:26+05:30"
     },
     {
@@ -247,12 +231,12 @@
     },
     {
       "name": "isomilli",
-      "definition": "yyyy-mm-dd'T'hh:ii:ss.fffz",
+      "definition": "yyyy-mm-dd[T]hh:ii:ss.fffz",
       "expected": "2026-03-14T17:09:26.535+05:30"
     },
     {
       "name": "isonano",
-      "definition": "yyyy-mm-dd'T'hh:ii:ss.fffffffffz",
+      "definition": "yyyy-mm-dd[T]hh:ii:ss.fffffffffz",
       "expected": "2026-03-14T17:09:26.535897932+05:30"
     },
     {
@@ -267,7 +251,7 @@
     },
     {
       "name": "http",
-      "definition": "www', 'dd mmm yyyy hh:ii:ss' GMT'",
+      "definition": "ddd, dd mmm yyyy hh:ii:ss [GMT]",
       "expected": "Sat, 14 Mar 2026 11:39:26 GMT"
     },
     {
