@@ -11,15 +11,23 @@ and from the evidence appendix.
 
 ## ▶ RESUME HERE
 
-**Current state (2026-09-12):** Review complete. 49 items logged, none resolved yet.
-Nothing in the spec has been changed as a result of this review.
+**Current state (2026-09-12):** Audit complete across all four surfaces — the specifier
+tables, the prose sections, the reference implementation, and the build toolchain.
+**69 items logged, none resolved yet.** Nothing in the spec, the implementation or the
+scripts has been changed as a result of this review.
+
+**Audit coverage.** Every tracked file was read. `contents/**` line by line;
+`README.md` (confirmed generated, byte-identical to `build/temp_combined.md`);
+`misc/other/*` (the divergent copies); `misc/metadata.md`; `.env`; all three build
+scripts; all three pandoc Lua filters; and gotime v2's `internal/nites/*` plus its NITES
+documentation. Empirical claims were measured, not inferred — see Appendix A.
 
 **Next action:** Start with **N-01** (`z` emits a fixed `Z` literal and silently
 falsifies the instant for every non-UTC time). It is the highest-severity finding, it
 is spec-level rather than an implementation slip, and it sits in the most commonly
 written layout shape.
 
-**Why this order:** items 1–5 of the recommended sequence below are non-breaking or
+**Why this order:** items 1–7 of the recommended sequence below are non-breaking or
 near-enough and unblock everything else. The breaking specifier changes (N-06..N-11)
 should be batched behind a single deliberate version bump rather than dribbled out.
 
@@ -28,10 +36,12 @@ should be batched behind a single deliberate version bump rather than dribbled o
 1. **N-01, N-02** — active data corruption in the timezone family.
 2. **I-01** — case-insensitivity, the spec's flagship claim, is broken in the only implementation.
 3. **N-04** — unknown token must be an error, not silent passthrough. Largest safety gain per line changed.
-4. **P-01, P-02** — collapse the three divergent copies of the specifier tables and add a CI conformance check. Without this, every fix below drifts back.
+4. **P-01, P-02** — collapse the four divergent copies of the specifier tables and add a CI conformance check. Without this, every fix below drifts back.
 5. **D-06, D-07** — canonical reference instant plus machine-readable test vectors. Everything else becomes verifiable once these exist.
-6. **A-01, N-05** — decide the compilation model, then add literal quoting.
-7. **N-06..N-11** — breaking specifier changes, batched into one version bump.
+6. **D-14, D-15** — two factual errors in the prose that any reviewer will catch: the false JavaScript claim in the opening paragraph, and the Scope section using `hh:mm:ss`, which is not valid NITES. Cheap to fix, disproportionate credibility cost if left.
+7. **B-01, B-02** — README is generated output committed as source with its generator disabled in one of two diverged build scripts. Fix before the next publish, or the front page drifts from `contents/`.
+8. **A-01, N-05** — decide the compilation model, then add literal quoting.
+9. **N-06..N-11** — breaking specifier changes, batched into one version bump.
 
 **Open decision blocking several items:** **A-01** (token-stream vs transpile-to-host
 compilation model). N-04, N-05, N-13, N-14 and N-15 all depend on it.
@@ -59,6 +69,7 @@ compilation model). N-04, N-05, N-13, N-14 and N-15 all depend on it.
 | `I-` | Implementation drift — gotime disagrees with the spec, or its docs do |
 | `D-` | Document quality — what's missing for this to function as a specification |
 | `P-` | Process — repo structure and the mechanism that let drift happen |
+| `B-` | Build and document-production toolchain |
 | `A-` | Architecture decision required before dependent items can be fixed |
 | `E-` | Enhancement / positioning — not defects; the case for the work |
 
@@ -123,14 +134,39 @@ reproducible probe in [`review/evidence/`](review/evidence/).
 | D-11 | No Security Considerations section | Medium | Open |
 | D-12 | Missing front matter and terminology section | Medium | Open |
 | D-13 | Citations broken and uncited; typos; stub section | Low | Open |
+| D-14 | The JavaScript claim is factually false | High | Open |
+| D-15 | Scope uses `hh:mm:ss`, which is invalid NITES | High | Open |
+| D-16 | `hhh` described as unpadded but renders zero-padded | Medium | Open |
+| D-17 | Offset claim unsupported by the spec's own table | Medium | Open |
+| D-18 | "Hackable" is load-bearing and never defined | Low | Open |
+| D-19 | Promotional register undercuts the technical argument | Medium | Open |
+| D-20 | Purpose and Scope substantially duplicate each other | Low | Open |
+| D-21 | `strftime`/`strptime` attribution is imprecise | Low | Open |
+| D-22 | `created:` is a build timestamp mislabelled as creation date | Low | Open |
+| D-23 | Fractional-second terminology is inconsistent | Low | Open |
 
 ### P — Process
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| P-01 | Three divergent tracked copies of the specifier tables | High | Open |
+| P-01 | Four tracked copies of the specifier tables, already divergent | High | Open |
 | P-02 | No CI check binding spec to implementation | High | Open |
 | P-03 | `.env` tracked; `--toc` stray artifact | Low | Open |
+
+### B — Build and document production
+
+| ID | Finding | Severity | Status |
+|---|---|---|---|
+| B-01 | README.md is a generated artifact whose generator is disabled | High | Open |
+| B-02 | The two build scripts have diverged and produce different output | High | Open |
+| B-03 | Page breaks are silently dropped by the pipeline | Medium | Open |
+| B-04 | `add-cover-page.lua` is an unreferenced stub with placeholder text | Medium | Open |
+| B-05 | Stray `--toc` file: empty output variable swallowed the next flag | Medium | Open |
+| B-06 | `build.sh` is not defensively written | Medium | Open |
+| B-07 | `generate-pdf.ps1` leaks a Word process on failure | Medium | Open |
+| B-08 | The version is defined twice, and the two disagree | Medium | Open |
+| B-09 | `adjust-headings.lua` removes all H3+ from the document structure | Low | Open |
+| B-10 | Build scripts depend on the working directory | Low | Open |
 
 ### A — Architecture decisions
 
@@ -1005,16 +1041,216 @@ entry) — and use them consistently throughout.
 
 ---
 
+---
+
+## D-14 · The JavaScript claim is factually false
+
+**Severity:** High · **Status:** Open
+**Location:** [contents/1.intro/0.intro.md](contents/1.intro/0.intro.md), opening paragraph
+
+> *"Some of the languages like JavaScript does not have built-in date formatting
+> functions, requiring developers to rely on external libraries or custom solutions."*
+
+JavaScript has had built-in date formatting since ES5.1 / ECMA-402 (2012):
+`Date.prototype.toISOString`, `toLocaleDateString`, `toLocaleTimeString`, and the full
+`Intl.DateTimeFormat` API.
+
+**Problem.** This is the most easily checked factual claim in the paper, it is in the
+first paragraph, and it is wrong. A reviewer who catches it will discount everything
+after it. (Also a subject–verb disagreement: *"languages … does not"*.)
+
+**Recommendation.** Replace with the accurate and *stronger* claim: JavaScript has no
+**pattern-based** formatting API — no format string — only locale- and options-based
+formatting via `Intl.DateTimeFormat`. That is precisely why `moment`, `day.js` and
+`date-fns` exist, and it supports the paper's thesis far better than the false version
+does. See **E-03**.
+
+**Resolution:**
+
+---
+
+## D-15 · The Scope section uses `hh:mm:ss`, which is invalid NITES
+
+**Severity:** High · **Status:** Open
+**Location:** [contents/1.intro/2.scope.md](contents/1.intro/2.scope.md), item 4
+
+> *"Formats such as `yyyy-mm-dd` for dates and `hh:mm:ss` for times will be
+> emphasized to enhance readability and usability."*
+
+In NITES, `mm` is **month**. The minute specifier is `i`. The correct string is
+`hh:ii:ss`; `hh:mm:ss` would render the month twice.
+
+**Problem.** The document commits, in its own Scope statement, the exact `mm`-means-two-
+things error that the Background section is written to condemn. It is also evidence for
+**N-12**: even the spec's author reaches for `mm` when writing minutes, which is the
+strongest available argument that `i` is unintuitive and must be justified rather than
+asserted.
+
+**Recommendation.** Fix to `hh:ii:ss`. Then audit every format string appearing in prose
+throughout the document — the Named Layouts section has the same defect at scale
+(**D-01**).
+
+**Resolution:**
+
+---
+
+## D-16 · `hhh` is described as unpadded but renders zero-padded
+
+**Severity:** Medium · **Status:** Open
+**Location:** [contents/2.nites/2.time-specifiers.md](contents/2.nites/2.time-specifiers.md)
+
+The table gives `hhh` → output `15`, description *"Hour in 24-hour format **without
+leading zero**"*. The two disagree: the underlying rendering zero-pads, so 3 a.m. yields
+`03`, not `3`. gotime's own docs describe the same specifier as *"with leading zero"* —
+the opposite.
+
+**Problem.** There is currently **no way to express an unpadded 24-hour hour**, and the
+table claims otherwise.
+
+**Recommendation.** Correct the description. Decide whether an unpadded 24-hour form is
+needed at all, and if so give it a form under the N-06 invariant. Resolve together with
+**N-07** and **I-02**, which are all about the same specifier.
+
+**Resolution:**
+
+---
+
+## D-17 · The offset claim is unsupported by the spec's own table
+
+**Severity:** Medium · **Status:** Open
+**Location:** [contents/2.nites/0.intro.md](contents/2.nites/0.intro.md)
+
+> *"Additionally, NITES supports timezone offsets with or without leading zeros and
+> colons."*
+
+The timezone table has no offset form without leading zeros. All three (`o`, `oo`, `ooo`)
+are explicitly described as *"with leading zero"*.
+
+**Recommendation.** Delete the claim, or add the forms. Deleting is correct — a
+zero-suppressed offset is not a real-world format.
+
+**Resolution:**
+
+---
+
+## D-18 · "Hackable" is load-bearing and never defined
+
+**Severity:** Low · **Status:** Open
+
+The word appears in the abstract, Purpose, Scope, and gotime's documentation, always as
+a selling point, and is never defined. It is doing real argumentative work with no
+meaning attached.
+
+**Recommendation.** Either define it precisely — presumably *"a format string can be
+modified by a reader who has never seen the spec, because the string resembles its
+output"* — or remove it. If defined that way it becomes a restatement of **E-05**, which
+is the better home for the idea.
+
+**Resolution:**
+
+---
+
+## D-19 · Promotional register undercuts the technical argument
+
+**Severity:** Medium · **Status:** Open
+
+- *"proposes a **revolutionary** approach"* (abstract)
+- *"aims to **drastically** reduce"* (abstract)
+- *"This inclusivity supports broader participation in programming and software
+  development"* (Purpose item 4) — an unsupported social claim, unrelated to the
+  technical contribution.
+- *"This paper outlines the development and implementation of NITES"* — it does neither;
+  there is no implementation section.
+
+**Problem.** Standards documents and papers do not self-describe as revolutionary.
+Reviewers discount confident claims that are not backed in the body, and the last item
+promises content the document does not contain.
+
+**Recommendation.** Neutral register throughout. Replace each claim with the specific,
+falsifiable version — see **E-04**, which is a much stronger pitch than "revolutionary"
+precisely because it can be checked.
+
+**Resolution:**
+
+---
+
+## D-20 · Purpose and Scope substantially duplicate each other
+
+**Severity:** Low · **Status:** Open
+
+Purpose lists five objectives; Scope lists seven aspects. Standardization,
+Consistency/Simplicity and Interoperability appear in both, in nearly the same words.
+
+**Recommendation.** Merge into one section, or give each a distinct job: Purpose = *why
+this exists*; Scope = *what is in and, importantly, what is out*. Scope currently states
+no exclusions at all, which is the more serious omission — see **D-03**.
+
+**Resolution:**
+
+---
+
+## D-21 · `strftime` / `strptime` attribution is imprecise
+
+**Severity:** Low · **Status:** Open
+
+> *"**C and Python** use the `strftime` and `strptime` functions"*
+
+`strftime` is ISO C. `strptime` is POSIX, not standard C, and is absent from MSVC.
+Python's are methods on `datetime`, not the C functions.
+
+**Recommendation.** State it precisely. A specification is judged partly on whether it
+describes the prior art accurately — see **D-02**.
+
+**Resolution:**
+
+---
+
+## D-22 · `created:` is a build timestamp mislabelled as a creation date
+
+**Severity:** Low · **Status:** Open
+**Location:** [misc/metadata.md](misc/metadata.md) · **Related:** B-01
+
+Both build scripts rewrite the `created:` field with the current time on every run:
+
+```
+sed -i "s/created:.*/created: $current_datetime/" $metadata
+```
+
+So the field is a *build* date, it changes on every build, and it produces a spurious
+git diff each time — which is why `misc/metadata.md` shows as modified in a clean tree.
+
+**Recommendation.** Rename the field to `built:` and add a genuine, static `created:`.
+Better still, do not write build timestamps into a tracked file at all — inject them at
+pandoc invocation time so the working tree stays clean.
+
+**Resolution:**
+
+---
+
+## D-23 · Fractional-second terminology is inconsistent
+
+**Severity:** Low · **Status:** Open
+
+The abstract and Scope say *microseconds*; the specifier table says *microsecond digit*;
+the Named Layouts section promises *milliseconds*, *microseconds* and *nanoseconds*; and
+the underlying implementation is nanosecond-precision.
+
+**Recommendation.** Use *fractional seconds* as the field name throughout, with digit
+count determining precision. Falls out naturally from **N-08**.
+
+**Resolution:**
+
 # P — Process
 
 ---
 
-## P-01 · Three divergent tracked copies of the specifier tables
+## P-01 · Four tracked copies of the specifier tables, already divergent
 
-**Severity:** High · **Status:** Open
+**Severity:** High · **Status:** Open · **Related:** B-01
 
-The repo tracks three copies: [contents/2.nites/](contents/2.nites/),
-[misc/other/6.formats.md](misc/other/6.formats.md), and `misc/other/nites copy.md`.
+The repo tracks four copies of the same material: [contents/2.nites/](contents/2.nites/),
+[misc/other/6.formats.md](misc/other/6.formats.md), `misc/other/nites copy.md`, and
+`README.md` — which is generated output committed as source (**B-01**).
 
 They have **already diverged**. `y` is described as "Shoter year without leading zero"
 in `contents/` and "Year without century with leading zero" in `misc/` — two different,
@@ -1023,8 +1259,9 @@ week specifiers inside the date table, which `contents/` has since split out.
 
 **This is the root cause of the entire I-series.**
 
-**Recommendation.** Delete the `misc/other/` copies. Make `contents/` the single source
-of truth. If the drafts have historical value, they are already in git history.
+**Recommendation.** Delete the `misc/other/` copies and make `contents/` the single
+source of truth; if the drafts have historical value, they are already in git history.
+Resolve `README.md` under **B-01** at the same time.
 
 **Resolution:**
 
@@ -1059,6 +1296,257 @@ filename. It is gitignored, so untracked; delete it.
 **Resolution:**
 
 ---
+
+---
+
+# B — Build and document production
+
+The toolchain that turns `contents/` into the published `.docx` and `.pdf`. These matter
+because the published artifacts are what reviewers will read, and several steps silently
+do nothing.
+
+---
+
+## B-01 · README.md is a generated artifact whose generator is disabled
+
+**Severity:** High · **Status:** Open · **Related:** P-01
+
+`README.md` is byte-identical to `build/temp_combined.md`, so it is generated output, not
+source. But in [scripts/build.sh](scripts/build.sh) the step that produces it is
+commented out:
+
+```
+update_build_date
+prepare_master_file
+generate_doc
+# convert_to_pdf
+# update_readme
+```
+
+[scripts/build.ps1](scripts/build.ps1) *does* still copy it. So whether `README.md` is
+refreshed depends on which script you happen to run.
+
+**Problem.** A generated file is committed as though it were source, with no header
+saying so, and its generator is disabled in one of the two build paths. It will drift
+from `contents/` silently — and since GitHub renders `README.md` as the repo's front
+page, the drifted copy is the version most people will actually read. This compounds
+**P-01**: counting `README.md`, there are **four** copies of the specifier tables in the
+repo.
+
+**Recommendation.** Either regenerate `README.md` in both scripts and add a
+"generated — do not edit" banner, or stop committing it and make the front page a short
+hand-written index that links into `contents/`. The second is cleaner.
+
+**Resolution:**
+
+---
+
+## B-02 · The two build scripts have diverged and produce different output
+
+**Severity:** High · **Status:** Open
+
+| Step | `build.sh` | `build.ps1` |
+|---|---|---|
+| LaTeX → docx | yes | yes |
+| Copy docx to repo root | no | yes |
+| Generate PDF | commented out | yes |
+| Update `README.md` | commented out | yes |
+| Reference-doc fallback (`.odt` → `.dotx`) | no | yes |
+
+**Problem.** Two scripts named as equivalents produce materially different results. The
+committed root-level `.docx` and `.pdf` can only have come from `build.ps1`, so
+`build.sh` is effectively dead — but it is the one a CI runner would reach for.
+
+**Recommendation.** Pick one as canonical and delete the other, or reduce one to a thin
+wrapper. Given **P-02** proposes CI, the portable path is a single `build.sh` — which
+requires replacing the Word COM dependency in **B-07**.
+
+**Resolution:**
+
+---
+
+## B-03 · Page breaks are silently dropped by the pipeline
+
+**Severity:** Medium · **Status:** Open
+
+Two mechanisms attempt page breaks, and neither survives:
+
+1. [filters/add-page-breaks.lua](filters/add-page-breaks.lua) emits
+   `pandoc.RawBlock('openxml', …)`. The pipeline is markdown → **LaTeX** → docx, and a
+   raw *openxml* block is discarded when the target is LaTeX.
+2. The content files carry literal `<div style='page-break-after: always;'></div>`. Raw
+   HTML is likewise dropped on the LaTeX path.
+
+**Problem.** Both are no-ops, and both fail silently, so the published document has none
+of its intended pagination. The HTML divs additionally appear as visible noise in
+`README.md`.
+
+**Recommendation.** Emit `pandoc.RawBlock('latex', '\\clearpage')` in the filter — the
+filter already runs on the markdown → LaTeX step, which is the right place — and delete
+the HTML divs from the content files.
+
+**Resolution:**
+
+---
+
+## B-04 · `add-cover-page.lua` is an unreferenced stub containing placeholder text
+
+**Severity:** Medium · **Status:** Open
+
+[filters/add-cover-page.lua](filters/add-cover-page.lua) is tracked but referenced by
+neither build script. Its contents are placeholders:
+
+```lua
+pandoc.Para(pandoc.Strong('Your Document Title')),
+pandoc.Para('Your Name'),
+pandoc.Para('2023-01-01')
+```
+
+**Problem.** If it is ever wired in, it stamps "Your Document Title / Your Name /
+2023-01-01" onto the cover of the published specification. It also inserts at
+`doc.blocks[1]`, which would land *before* the pandoc title block rather than replacing
+it.
+
+**Recommendation.** Delete it, or finish it and drive it from `misc/metadata.md` so
+there is one source of title, author and date.
+
+**Resolution:**
+
+---
+
+## B-05 · The stray `--toc` file: an empty output variable swallowed the next flag
+
+**Severity:** Medium · **Status:** Open · **Related:** P-03
+
+The stray `--toc` in the working tree is a **.docx** (it begins with a ZIP header and
+contains `word/document.xml`). It was produced by an invocation shaped like:
+
+```
+pandoc "$temp_markdown" -o $output_doc --toc …
+```
+
+where `$output_doc` expanded to empty, so `-o` consumed `--toc` as its filename and
+pandoc wrote a Word document there.
+
+**Problem.** The variable was empty and nothing caught it: the build produced a
+plausible-looking document at a nonsense path and reported success.
+
+**Recommendation.** Add `set -euo pipefail` (see **B-06**) so an unset variable aborts
+the build, and quote every expansion — `-o "$output_doc"`. Then delete the stray file.
+
+**Resolution:**
+
+---
+
+## B-06 · `build.sh` is not defensively written
+
+**Severity:** Medium · **Status:** Open
+
+- No `set -euo pipefail`. Every pandoc failure is ignored and the build reports success
+  regardless — this is what allowed **B-05** to pass unnoticed.
+- Unquoted expansions throughout (`$temp_markdown`, `$build_dir`, `$modules_dir`,
+  `mkdir $build_dir`). Any path containing a space breaks the build.
+- `for module in $(ls $modules_dir)` parses `ls` output — fails on spaces and is
+  unnecessary; a glob does the job safely.
+- Module ordering relies on `ls` sorting `1.intro`, `2.nites`, `3.finalization`
+  lexically. It breaks as soon as a tenth module exists, because `10.x` sorts before
+  `2.x`. The chapter loop already uses `sort -V`; the module loop does not.
+- `intro="$module_dir/0-intro.md"` never matches: the files are named `0.intro.md`
+  (dot, not hyphen). The branch is dead code. It happens to be harmless only because the
+  general chapter loop picks the file up anyway.
+- `temp_markdown="$build_dir/temp_combined.md"` where `build_dir` already ends in `/`,
+  yielding a doubled slash. Same for `metadata`.
+
+**Recommendation.** Add the strict-mode header, quote all expansions, replace `ls`
+parsing with globs, use `sort -V` for modules too, and delete the dead intro branch.
+
+**Resolution:**
+
+---
+
+## B-07 · `generate-pdf.ps1` leaks a Word process on failure
+
+**Severity:** Medium · **Status:** Open
+
+[scripts/generate-pdf.ps1](scripts/generate-pdf.ps1) drives Microsoft Word over COM:
+
+- No `try`/`finally`. If `Documents.Open` or `SaveAs` throws, `$word.Quit()` never runs
+  and a headless `WINWORD.EXE` is left running. Repeated failed builds accumulate
+  orphaned processes that hold file locks.
+- The closing `Write-Host "PDF file generated at $pdfOutputPath"` sits outside the
+  `if (Test-Path …)` block, so on the not-found path it reports success against an empty
+  variable.
+- Requires a licensed desktop Word on Windows, which makes PDF generation impossible in
+  CI and unreproducible for any other contributor.
+
+**Recommendation.** Wrap the COM work in `try`/`finally` and move the success message
+inside the success branch. For reproducibility, generate the PDF from the LaTeX
+intermediate that the build already produces, via a TeX engine — which also removes the
+Windows-only constraint blocking **B-02** and **P-02**.
+
+**Resolution:**
+
+---
+
+## B-08 · The version is defined twice, and the two disagree
+
+**Severity:** Medium · **Status:** Open
+
+| Source | Value |
+|---|---|
+| [.env](.env) `PROJECT_VERSION` | `1.0.0` |
+| [misc/metadata.md](misc/metadata.md) `version:` | `1.0` |
+
+The output filename uses `1.0.0` (`NITES_Specification_1.0.0.docx`) while the title page
+inside that file says `1.0`.
+
+**Recommendation.** Single source of truth: keep it in `.env` and have the build inject
+it into the metadata block, rather than maintaining both. Fold into **D-10**, which needs
+a version policy anyway.
+
+**Resolution:**
+
+---
+
+## B-09 · `adjust-headings.lua` removes all H3+ from the document structure
+
+**Severity:** Low · **Status:** Open
+
+[filters/adjust-headings.lua](filters/adjust-headings.lua) converts every heading at
+level 3 or deeper into bold `Plain` text.
+
+**Consequences.** Those headings disappear from the table of contents, from the docx
+navigation pane, from PDF bookmarks, and from the accessibility tree — a bold paragraph
+is not a heading to a screen reader. Since `--toc-depth=2` already limits the TOC, the
+filter's only remaining effect is the loss of semantic structure.
+
+The filter also keeps traversal state in a module-level mutable (`keep_headings_level`),
+which is correct only while pandoc walks `Header` elements in document order. That is
+an undocumented assumption worth a comment at minimum.
+
+**Recommendation.** Reconsider whether the demotion is wanted. If it is purely visual,
+achieve it with the reference document's heading styles and keep the real heading
+elements.
+
+**Resolution:**
+
+---
+
+## B-10 · Build scripts depend on the working directory despite computing absolute paths
+
+**Severity:** Low · **Status:** Open
+
+`build.ps1` carefully resolves everything from `$PSScriptRoot` — then passes
+`--lua-filter=./filters/…`, which is relative to the caller's working directory. It
+therefore works only when invoked from the repo root, despite appearing not to care.
+`build.sh` has the same issue plus `if [ -f .env ]`, which also assumes the root, and
+`ps_script=".\\scripts\\generate-pdf.ps1"`, a Windows path hardcoded in a bash script.
+
+**Recommendation.** Resolve the filter paths from the script root like everything else,
+and document the required invocation directory in [scripts/README.md](scripts/) if one
+is genuinely required.
+
+**Resolution:**
 
 # A — Architecture decisions
 
