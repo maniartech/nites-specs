@@ -10,8 +10,18 @@ findings logged there. Section 13 maps each one.
 
 ## 1. What this is for
 
-NITES 2.0 is a date/time layout language whose goal is narrow and testable: **make the
-common case writable from memory, and make the dangerous cases impossible to express.**
+NITES 2.0 is a date/time layout language built on three claims, each defined and
+testable in §3:
+
+- **Natural** — the notation is a picture of its output, not a code to translate.
+- **Intuitive** — an untrained first guess is accepted.
+- **Hackable** — one worked example plus one rule yields the rest of the language,
+  and a wrong guess is answered with an error naming the rule rather than with
+  plausible-looking wrong output.
+
+Hackability is the load-bearing one. Guessability reaches only the conventional handful
+of specifiers; hackability reaches the whole grid, which is what lets a developer become
+fluent without ever opening the reference.
 
 It is not trying to out-express LDML. LDML has roughly forty fields and wins on
 completeness. NITES wins by being writable without documentation and by refusing to
@@ -40,43 +50,153 @@ is verifiable against the conformance table in §11.
 
 ---
 
-## 3. Design axioms
+## 3. What NITES claims: natural, intuitive, hackable
 
-Every decision below follows from these five. Where an axiom is broken, it is called out
-explicitly and justified — there are exactly two such places in the language.
+Three distinct properties. NITES 1.0 conflated them and asserted all three without
+defining any — "hackable" in particular appears in the abstract, the Purpose and the
+Scope as a selling point and is never given a meaning. Separating them is what turns the
+acronym from a slogan into something a reviewer can check.
+
+### Natural — there is no translation layer
+
+`yyyy-mm-dd` is what a developer already writes on a whiteboard when describing a date
+format. Nothing is encoded.
+
+- `%Y-%m-%d` is a **code**: you translate it.
+- `2006-01-02` is a **reference**: you recall it.
+- `yyyy-mm-dd` is a **picture**: you read it.
+
+Natural is a property of the *notation*: what you write resembles what you mean. This is
+what gets a newcomer to write their first layout at all.
+
+### Intuitive — an untrained first guess is accepted
+
+You try `YYYY-MM-DD`; it works, because case is never semantic. You double a letter
+expecting padding; it pads. You try `mmmm` expecting a fuller month; it gives you one.
+
+Intuitive is a property of *first contact*: the naive attempt succeeds rather than
+failing on a rule you had no way to know. Case-insensitivity serves this directly — it
+widens the set of first guesses that are accepted.
+
+### Hackable — the rest is derivable by rule
+
+This is the load-bearing property, and it is the one the name has always implied without
+saying.
+
+A hackable URL lets you chop `/2026/03/14/` back to `/2026/03/` and land somewhere
+sensible, or swap `03` for `04` and get April — with no link to click and no
+documentation. You operate on the *rule*, not on memory.
+
+NITES layouts hack the same way, on two axes:
+
+```
+mmmm  ->  March          chop a letter: same field, less detail
+mmm   ->  Mar
+mm    ->  03
+m     ->  3
+
+hh:ii:ss  ->  17:09:26   chop a segment
+hh:ii     ->  17:09
+```
+
+**Vertical** movement is repetition — how much detail of the *same* field.
+**Horizontal** movement is the letter — *which* field.
+**Suffix** movement is the modifier — which *variant* of the rendering.
+
+It is a grid, and a grid is hackable because once you know where you are standing you can
+move in any direction and predict where you land.
+
+### Why hackability carries the most weight
+
+Guessability only ever reaches the conventional handful — `yyyy`, `mm`, `dd`, `hh`, `ss`,
+`mmm`. Hackability reaches the whole language.
+
+`i` for minute is not guessable; nobody derives it cold. But see `hh:ii:ss` **once** and
+the entire minute family — `i`, `ii`, `iib` — follows from a rule you already know.
+Hackability is what makes the non-guessable specifiers acceptable, and it is why the
+honest claim is not "every specifier is obvious" but "**one example plus one rule yields
+the rest**."
+
+### Hackability requires a 404
+
+A hackable URL scheme does not require every URL to exist. It requires that hacking your
+way to one that does not exist returns **404 — not HTTP 200 with the wrong page**.
+
+NITES 1.0 returned 200 with the wrong page: `mb` produced `7b`, `hhh` produced `022`,
+`ddd` silently switched from day-of-month to day-of-year. The hack did not fail; it
+*lied*. That is worse than being unguessable, because it teaches the reader that the
+rules cannot be trusted — destroying the property that justifies the language.
+
+So A4 below is not a safety rule sitting beside hackability. **It is a precondition of
+it.** Loud, rule-naming errors are what make experimentation safe, and safe
+experimentation is how the grid gets learned without documentation:
+
+```
+ddd   ->  ERROR: day of month is `d` or `dd`. Day of year is `jjj`.
+yt    ->  ERROR: ordinals apply to day, month and quarter.
+```
+
+One such message teaches more than a page of reference table.
+
+### Grid predictability, not grid completeness
+
+1.0 offered `yt` ("6th year"), `it` ("4th minute"), `st` and `wt`. These were the grid
+instinct — which is the *right* instinct — applied without a stopping rule.
+
+The correct requirement is that every cell you try must either work or fail loudly naming
+the rule. It is **not** that every cell must exist. A 404 is a legitimate answer. So
+those specifiers are still removed (§13), and what replaces them is the error message,
+not the feature.
+
+---
+
+## 3a. The axioms
+
+Five mechanisms that deliver the three properties above.
+
+| Axiom | Serves |
+|---|---|
+| A1 Pictorial isomorphism | Natural |
+| A2 Case is never semantic | Intuitive |
+| A3 Letter = field, repetition = width, suffix = variant | Hackable |
+| A4 Silence is forbidden | Hackable (precondition) |
+| A5 Dangerous things are unrepresentable | protects all three |
 
 **A1 — Pictorial isomorphism.** The layout looks like its output. `yyyy-mm-dd hh:ii:ss`
-resembles `2026-03-14 17:09:26`. This is the property that lets a reader who has never
-seen the spec modify a format string correctly, and it is why Excel's format codes have
-outlived every competitor.
+resembles `2026-03-14 17:09:26`. This is why Excel's format codes have outlived every
+competitor among non-programmers.
 
 **A2 — Case is never semantic.** Layouts are folded to lower case before tokenizing.
-This eliminates a documented bug class outright. Its cost is honest and stated: a
-case-insensitive alphabet has half the symbols, which is why minutes are `i` and the
-12-hour clock is `g` rather than a cased variant of `m` and `h`.
+This eliminates a documented bug class — Java's `MM`/`mm` and `HH`/`hh` — and widens the
+set of naive first guesses that succeed. Its cost is stated honestly: a case-insensitive
+alphabet has half the symbols, which is why minutes are `i` and the 12-hour clock is `g`
+rather than cased variants of `m` and `h`. Hackability is what makes that cost bearable.
 
 **A3 — Letter = field, repetition = width, suffix = variant.** A letter never changes
-which field it refers to. `dd` and `ddd` are the same field at different widths, never
-different fields.
+which field it refers to. This is the rule the whole grid is hacked along; breaking it
+anywhere poisons every hack elsewhere.
 
-**A4 — Silence is forbidden.** An unrecognized letter, an impossible width, a
-misapplied modifier, or an ambiguous layout is an error raised when the layout is
-compiled. A layout either means exactly what it says or does not compile.
+**A4 — Silence is forbidden.** An unrecognized letter, an impossible width, a misapplied
+modifier or an ambiguous layout is an error raised when the layout is compiled, naming
+the rule that was broken.
 
 **A5 — Dangerous things are unrepresentable, not merely discouraged.** Where a feature
 exists mainly to be misused — loose ISO week numbers, hours-only offsets, an
-unconditional `Z` — it is removed rather than documented with a warning.
+unconditional `Z` — it is removed rather than shipped with a warning.
 
 ### The two deliberate exceptions to A3
 
 1. **Widths 3 and 4 select names** on fields that have names (`mmm`→`Mar`,
    `mmmm`→`March`, `www`→`Sat`, `wwww`→`Saturday`, `qqq`→`Q1`). A three-digit month is
-   meaningless, so nothing is lost, and this is the single most universally recognised
+   meaningless, so no hack is lost, and this is the most universally recognised
    convention in the field — Java, C#, LDML, Excel, Moment and day.js all share it.
    Breaking it to satisfy a rule would cost more than the rule is worth.
 2. **`yy` truncates instead of padding.** Year 2026 at width 2 is `26`, not `2026`. Every
-   format language in existence does this. It is the only truncating specifier in NITES,
-   and it is labelled as such in the table.
+   format language does this. It is the only truncating specifier in NITES and is
+   labelled as such wherever it appears.
+
+Both exceptions are *conventional*, meaning a hacker who trips on them lands on the
+answer they expected from every other language they have used.
 
 ---
 
@@ -227,22 +347,32 @@ repeated letter, there is no longest-match ambiguity of the kind that produced 1
 
 A layout is compiled once and cached. These are all detected then, not at format time.
 
+These are the 404s of the grid (§3). Every one of them exists because a reader hacked a
+layout in a reasonable direction and landed on a cell that does not exist — so every one
+MUST name the rule that was broken and, where possible, the cell they wanted.
+
 1. **Unknown letter.** `p` where a specifier is expected. *"Unknown specifier 'p'. To
    emit it as text, quote it: 'p'."*
 2. **Invalid width.** `hhhh`. *"Hour takes `h` or `hh` (24-hour), or `g`/`gg`
    (12-hour)."*
-3. **Misapplied modifier.** `mmu` (uppercase on a numeric), `ddt` (ordinal on width 2),
-   `au` is fine but `aa` is not. *"Did you mean `au`?"*
-4. **Unterminated quote.**
-5. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them,
+3. **Wrong cell, right instinct.** `ddd`. *"Day of month is `d` or `dd`. Day of year is
+   `jjj`."* This is the single most important error in the language: in 1.0 the same
+   layout silently returned a different field.
+4. **Cell does not exist.** `yt`. *"Ordinals apply to day, month and quarter."*
+5. **Misapplied modifier.** `mmu` (uppercase on a numeric), `ddt` (ordinal on width 2),
+   `aa` (use `au`). *"Did you mean `au`?"*
+6. **Unterminated quote.**
+7. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them,
    e.g. `md`, cannot be parsed unambiguously — `712` could be 7/12 or 71/2. This is an
    error even in format-only use, so that a layout never formats correctly but fails to
    parse. Fixed-width runs are unaffected: `yyyymmdd` is legal.
-6. **Format-only specifier in a parsing layout.** `t`-modified tokens and `v`.
+8. **Format-only specifier in a parsing layout.** `t`-modified tokens and `v`.
 
-Error messages are part of the specification. A conforming implementation SHOULD name
-the offending token and suggest the correction, because the cost of a bad layout is paid
-by whoever reads the output six months later.
+Error messages are part of the specification, not an implementation nicety. A conforming
+implementation **MUST** name the offending token and **SHOULD** name the rule or suggest
+the correct cell. A hackable system is only hackable if failed hacks teach — an error
+that says only *"invalid format"* leaves the reader no better off than the silent
+corruption it replaced.
 
 ---
 
@@ -422,6 +552,8 @@ twice, and no name is defined in prose.
 | no grammar | §6 | **D-05** |
 | no reference instant | §11 | **D-06** |
 | alphabet left open | unused letters reserved | **D-10** |
+| "hackable" asserted, never defined | defined in §3 as rule-based derivation, with loud failure as its precondition | **D-18** |
+| "intuitive" asserted flat | split into natural / intuitive / hackable, each defined and scoped | **D-18**, **D-19** |
 
 ---
 

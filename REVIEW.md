@@ -158,7 +158,7 @@ reproducible probe in [`review/evidence/`](review/evidence/).
 | D-15 | Scope uses `hh:mm:ss`, which is invalid NITES | High | Open |
 | D-16 | `hhh` described as unpadded but renders zero-padded | Medium | Open |
 | D-17 | Offset claim unsupported by the spec's own table | Medium | Open |
-| D-18 | "Hackable" is load-bearing and never defined | Low | Open |
+| D-18 | "Hackable" is load-bearing and never defined | Low | Answered in DESIGN.md §3 |
 | D-19 | Promotional register undercuts the technical argument | Medium | Open |
 | D-20 | Purpose and Scope substantially duplicate each other | Low | Open |
 | D-21 | `strftime`/`strptime` attribution is imprecise | Low | Open |
@@ -201,7 +201,7 @@ reproducible probe in [`review/evidence/`](review/evidence/).
 | E-01 | Normative migration tables (strftime ↔ Go ↔ LDML ↔ NITES) | Open |
 | E-02 | Promote the named-layout registry to the normative core | Open |
 | E-03 | Reposition as an ergonomic surface layer, not an LDML competitor | Open |
-| E-04 | Reframe case-insensitivity as "case is never semantic" | Open |
+| E-04 | Reframe case-insensitivity as "case is never semantic" | Revised — see entry |
 | E-05 | Name pictorial isomorphism as the organizing axiom | Open |
 
 ---
@@ -1161,10 +1161,21 @@ The word appears in the abstract, Purpose, Scope, and gotime's documentation, al
 a selling point, and is never defined. It is doing real argumentative work with no
 meaning attached.
 
-**Recommendation.** Either define it precisely — presumably *"a format string can be
-modified by a reader who has never seen the spec, because the string resembles its
-output"* — or remove it. If defined that way it becomes a restatement of **E-05**, which
-is the better home for the idea.
+**Answered in [DESIGN.md](DESIGN.md) §3.** "Hackable" is now a defined, load-bearing
+property rather than an adjective: *one worked example plus one rule yields the rest of
+the language.* It is the URL sense of the word — chop `mmmm` to `mmm` to `mm` and you
+move down a ladder of the same field, the way chopping a URL segment lands you on the
+parent page.
+
+Crucially the definition also fixes what 1.0 got wrong about it: a hackable system does
+not need every cell of the grid to exist, but a failed hack **MUST** 404 rather than
+return plausible wrong output. 1.0 returned the equivalent of HTTP 200 with the wrong
+page (`mb` → `7b`, `ddd` → a different field), which is what made the rules untrustworthy
+and the language unhackable in practice.
+
+This also reframes **E-04**: hackability, not guessability, is what makes the
+non-guessable specifiers (`i`, `g`, `j`, `v`) acceptable — see the correction noted
+there.
 
 **Resolution:**
 
@@ -1672,6 +1683,15 @@ exactly this reason.
 ## E-04 · Reframe case-insensitivity as "case is never semantic"
 
 **Status:** Open · **Related:** N-12
+
+**Correction (2026-09-12).** An earlier draft of this entry said the provable framing was
+"a far stronger pitch than *NITES is intuitive*". That was a bad compression and read as
+though intuitiveness should be dropped as a goal. It should not — it is the thesis and
+half the acronym. The point is narrower: *intuitiveness is the goal, but "it is intuitive"
+is not an argument*, because every predecessor claimed it too. Go's authors believed the
+reference date was intuitive; Java's believed `MM`/`mm` was. Name the **mechanism**
+instead and let the reader conclude intuitiveness themselves. See [DESIGN.md](DESIGN.md)
+§3, which splits the claim into natural / intuitive / hackable and defines each.
 
 Do not claim "case does not matter." Claim: **case is never semantic.**
 
