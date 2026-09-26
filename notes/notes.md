@@ -1,4 +1,4 @@
-# Notes
+# Notes and Tips for Pandoc
 
 ## LaTeX as intermediate format
 
@@ -14,3 +14,9 @@ pandoc -f latex -t docx --data-dir=docs/rendering/ -o mydoc.docx mydoc.tex
 # Single command with pipe
 pandoc -t latex mydoc.md | pandoc -f latex --data-dir=docs/rendering/ -o mydoc.docx
 ```
+
+
+
+## References
+
+- [Stckoverflow - Markdown to docx, including complex template](https://stackoverflow.com/questions/14249811/markdown-to-docx-including-complex-template)

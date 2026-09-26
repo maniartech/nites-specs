@@ -75,14 +75,28 @@ prepare_master_file() {
 generate_doc() {
   # Generate the filenames with full paths
   output_doc="${build_dir}$OUTPUT_FILE_NAME.docx"
+  output_latex="${build_dir}$OUTPUT_FILE_NAME.tex"
 
   # Generate the Word document with a TOC and metadata
-  pandoc -s $temp_markdown -o $output_doc \
+  # pandoc -s $temp_markdown -o $output_doc \
+  #   --toc --toc-depth=2 \
+  #   --from=markdown --to=docx \
+  #   --reference-doc=$misc_dir/template.odt \
+  #   --lua-filter=./filters/add-page-breaks.lua \
+  #   --lua-filter=./filters/adjust-headings.lua \
+  #   --verbose
+
+  pandoc -s $temp_markdown -o $output_latex \
     --toc --toc-depth=2 \
-    --from=markdown --to=docx \
-    --reference-doc=$misc_dir/template.dotx \
+    --from=markdown --to=latex \
     --lua-filter=./filters/add-page-breaks.lua \
     --lua-filter=./filters/adjust-headings.lua \
+    --verbose
+
+  # Generate the Word document from the LaTeX file
+  pandoc $output_latex -o $output_doc \
+    --from=latex --to=docx \
+    --reference-doc=$misc_dir/template.odt \
     --verbose
 
   echo "Word document generated: $output_doc"
@@ -111,8 +125,8 @@ update_readme() {
 update_build_date
 prepare_master_file
 generate_doc
-convert_to_pdf
-update_readme
+# convert_to_pdf
+# update_readme
 
 # References:
 # https://pandoc.org/demos.html
