@@ -28,7 +28,10 @@ format design, not incremental repair. Three decisions were taken: **clean slate
 (1.0 compatibility is not a constraint), **en-US core with a locale extension point**,
 and **`hh` = 24-hour clock**.
 
-The design answer lives in **[DESIGN.md](DESIGN.md)** (NITES 2.0 draft), with computed
+The design answer lives in **[DESIGN.md](DESIGN.md)** (NITES 2.0 draft), and the reasoning
+behind every decision — including the five that were reversed mid-design — is recorded in
+**[DECISIONS.md](DECISIONS.md)** (26 finalised decisions, 8 still open). Read DECISIONS.md
+first if you want the *why*; DESIGN.md is the *what*. Computed
 conformance vectors in [conformance/vectors.json](conformance/vectors.json). Its §13
 maps every finding below to the design decision that resolves it — 26 of the N- and
 D-series items are answered there and should be closed as part of adopting it, not
