@@ -1,7 +1,7 @@
 ---
-title: "Intuitive Date Format Specifiers (IDFS)"
-subtitle: "The Intuitive Date Format Specifiers (IDFS) for date and time formatting in programming languages."
+title: "Natural and Intuitive Time Expression Syntax (NITES)"
+subtitle: "The Natural and Intuitive Time Expression Syntax (NITES) for date and time formatting in programming languages."
 version: "1.0"
 author: "Mohamed Aamir Maniar at ManiarTech®️"
-created: 2024-05-11 20:04:28
+created: 2026-06-04 18:51:12
 ---
