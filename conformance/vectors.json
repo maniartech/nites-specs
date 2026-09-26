@@ -74,36 +74,43 @@
       "note": "day of year padded to 3"
     },
     {
-      "token": "ddd",
+      "token": "w",
+      "expected": "6",
+      "note": "weekday number, ISO 1=Monday",
+      "format_only": true
+    },
+    {
+      "token": "ww",
+      "expected": "06",
+      "note": "weekday number, padded",
+      "format_only": true
+    },
+    {
+      "token": "www",
       "expected": "Sat",
       "note": "weekday short name, en-US",
       "format_only": true
     },
     {
-      "token": "dddd",
+      "token": "wwww",
       "expected": "Saturday",
       "note": "weekday full name, en-US",
       "format_only": true
     },
     {
       "token": "h",
-      "expected": "17",
-      "note": "24-hour clock"
+      "expected": "5",
+      "note": "12-hour clock, unpadded"
     },
     {
       "token": "hh",
-      "expected": "17",
-      "note": "24-hour clock, padded"
-    },
-    {
-      "token": "g",
-      "expected": "5",
-      "note": "12-hour clock"
-    },
-    {
-      "token": "gg",
       "expected": "05",
       "note": "12-hour clock, padded"
+    },
+    {
+      "token": "hu",
+      "expected": "17",
+      "note": "24-hour clock"
     },
     {
       "token": "i",
@@ -122,8 +129,9 @@
       "expected": "26"
     },
     {
-      "token": "a",
-      "expected": "pm"
+      "token": "aa",
+      "expected": "pm",
+      "note": "am/pm marker; rung 1 is reserved"
     },
     {
       "token": "z",
@@ -155,37 +163,90 @@
       "note": "IANA identifier"
     },
     {
-      "token": "iib",
+      "token": "qb",
+      "expected": " 1",
+      "note": "blank-pad"
+    },
+    {
+      "token": "mb",
+      "expected": " 3",
+      "note": "blank-pad"
+    },
+    {
+      "token": "db",
+      "expected": "14",
+      "note": "blank-pad"
+    },
+    {
+      "token": "wb",
+      "expected": " 6",
+      "note": "blank-pad",
+      "format_only": true
+    },
+    {
+      "token": "jjb",
+      "expected": " 73",
+      "note": "blank-pad at rung 3"
+    },
+    {
+      "token": "hb",
+      "expected": " 5",
+      "note": "blank-pad"
+    },
+    {
+      "token": "ib",
       "expected": " 9",
-      "note": "blank-pad modifier"
+      "note": "blank-pad"
+    },
+    {
+      "token": "sb",
+      "expected": "26",
+      "note": "blank-pad"
     },
     {
       "token": "dt",
       "expected": "14th",
-      "note": "ordinal modifier, en-US",
+      "note": "ordinal, en-US",
       "format_only": true
     },
     {
       "token": "mt",
       "expected": "3rd",
-      "note": "ordinal modifier, en-US",
+      "note": "ordinal, en-US",
       "format_only": true
     },
     {
-      "token": "mmmu",
-      "expected": "MAR",
-      "note": "uppercase modifier"
+      "token": "qt",
+      "expected": "1st",
+      "note": "ordinal, en-US",
+      "format_only": true
     },
     {
-      "token": "ddddu",
+      "token": "mmu",
+      "expected": "MAR",
+      "note": "uppercase rung 3"
+    },
+    {
+      "token": "mmmu",
+      "expected": "MARCH",
+      "note": "uppercase rung 4"
+    },
+    {
+      "token": "wwu",
+      "expected": "SAT",
+      "note": "uppercase rung 3",
+      "format_only": true
+    },
+    {
+      "token": "wwwu",
       "expected": "SATURDAY",
-      "note": "uppercase modifier",
+      "note": "uppercase rung 4",
       "format_only": true
     },
     {
       "token": "au",
       "expected": "PM",
-      "note": "uppercase modifier"
+      "note": "uppercase rung 2"
     },
     {
       "token": "f",
@@ -216,7 +277,7 @@
   "named_layouts": [
     {
       "name": "iso",
-      "definition": "yyyy-mm-dd[T]hh:ii:ssz",
+      "definition": "yyyy-mm-dd[T]hu:ii:ssz",
       "expected": "2026-03-14T17:09:26+05:30"
     },
     {
@@ -226,42 +287,42 @@
     },
     {
       "name": "isotime",
-      "definition": "hh:ii:ss",
+      "definition": "hu:ii:ss",
       "expected": "17:09:26"
     },
     {
       "name": "isomilli",
-      "definition": "yyyy-mm-dd[T]hh:ii:ss.fffz",
+      "definition": "yyyy-mm-dd[T]hu:ii:ss.fffz",
       "expected": "2026-03-14T17:09:26.535+05:30"
     },
     {
       "name": "isonano",
-      "definition": "yyyy-mm-dd[T]hh:ii:ss.fffffffffz",
+      "definition": "yyyy-mm-dd[T]hu:ii:ss.fffffffffz",
       "expected": "2026-03-14T17:09:26.535897932+05:30"
     },
     {
       "name": "sql",
-      "definition": "yyyy-mm-dd hh:ii:ss",
+      "definition": "yyyy-mm-dd hu:ii:ss",
       "expected": "2026-03-14 17:09:26"
     },
     {
       "name": "compact",
-      "definition": "yyyymmddhhiiss",
+      "definition": "yyyymmddhuiiss",
       "expected": "20260314170926"
     },
     {
       "name": "http",
-      "definition": "ddd, dd mmm yyyy hh:ii:ss [GMT]",
+      "definition": "www, dd mmm yyyy hu:ii:ss [GMT]",
       "expected": "Sat, 14 Mar 2026 11:39:26 GMT"
     },
     {
       "name": "kitchen",
-      "definition": "g:ii a",
+      "definition": "h:ii aa",
       "expected": "5:09 pm"
     },
     {
       "name": "stamp",
-      "definition": "mmm ddb hh:ii:ss",
+      "definition": "mmm db hu:ii:ss",
       "expected": "Mar 14 17:09:26"
     },
     {
@@ -300,7 +361,7 @@
   ],
   "escaping_examples": [
     {
-      "layout": "[[yyyy-mm-dd hh:ii:ss]]",
+      "layout": "[[yyyy-mm-dd hu:ii:ss]]",
       "expected": "[2026-03-14 17:09:26]",
       "note": "doubled brackets emit literal brackets -- the common log-timestamp shape"
     },
@@ -310,7 +371,7 @@
       "note": "doubled brackets with nothing between them"
     },
     {
-      "layout": "dddd['s]",
+      "layout": "wwww['s]",
       "expected": "Saturday's",
       "note": "apostrophe is a non-letter, so it needs no escaping inside the run"
     },
@@ -333,6 +394,151 @@
       "layout": "[a[b]",
       "expected": "a[b",
       "note": "inside a run, [ needs no escaping -- runs do not nest"
+    }
+  ],
+  "fraction_examples": [
+    {
+      "nanoseconds": 535897932,
+      "token": "ffffffffc",
+      "expected": "535897932",
+      "note": "nothing to trim"
+    },
+    {
+      "nanoseconds": 500000000,
+      "token": "ffffffffc",
+      "expected": "5",
+      "note": "trims to a single digit"
+    },
+    {
+      "nanoseconds": 120000000,
+      "token": "ffc",
+      "expected": "12",
+      "note": "trims within the requested width"
+    },
+    {
+      "nanoseconds": 120000000,
+      "token": "fff",
+      "expected": "120",
+      "note": "without c, the width is exact"
+    },
+    {
+      "nanoseconds": 0,
+      "token": "ffffffffc",
+      "expected": "0",
+      "note": "never trims below one digit -- no dangling dot"
+    },
+    {
+      "nanoseconds": 0,
+      "token": "fff",
+      "expected": "000",
+      "note": "without c, zeros are kept"
+    }
+  ],
+  "secondary_instant": "2026-02-05T06:07:08+05:30",
+  "padding_examples": [
+    {
+      "token": "d",
+      "expected": "5"
+    },
+    {
+      "token": "dd",
+      "expected": "05"
+    },
+    {
+      "token": "db",
+      "expected": " 5"
+    },
+    {
+      "token": "q",
+      "expected": "1"
+    },
+    {
+      "token": "qq",
+      "expected": "01"
+    },
+    {
+      "token": "qb",
+      "expected": " 1"
+    },
+    {
+      "token": "m",
+      "expected": "2"
+    },
+    {
+      "token": "mm",
+      "expected": "02"
+    },
+    {
+      "token": "mb",
+      "expected": " 2"
+    },
+    {
+      "token": "h",
+      "expected": "6"
+    },
+    {
+      "token": "hh",
+      "expected": "06"
+    },
+    {
+      "token": "hb",
+      "expected": " 6"
+    },
+    {
+      "token": "hu",
+      "expected": "06"
+    },
+    {
+      "token": "i",
+      "expected": "7"
+    },
+    {
+      "token": "ii",
+      "expected": "07"
+    },
+    {
+      "token": "ib",
+      "expected": " 7"
+    },
+    {
+      "token": "s",
+      "expected": "8"
+    },
+    {
+      "token": "ss",
+      "expected": "08"
+    },
+    {
+      "token": "sb",
+      "expected": " 8"
+    },
+    {
+      "token": "w",
+      "expected": "4"
+    },
+    {
+      "token": "ww",
+      "expected": "04"
+    },
+    {
+      "token": "wb",
+      "expected": " 4"
+    },
+    {
+      "token": "j",
+      "expected": "36"
+    },
+    {
+      "token": "jjj",
+      "expected": "036"
+    },
+    {
+      "token": "jjb",
+      "expected": " 36"
+    },
+    {
+      "token": "aa",
+      "expected": "am"
     }
   ]
 }
