@@ -28,12 +28,23 @@ for gotime users, no tool.
 is normative in DESIGN.md §4; `http` is intrinsic; A6 scope sentence added; `yyyb` and `qqu`
 are errors; era stays reserved; `qqqq` stays `1st quarter`.
 
-**Next action:** nothing remains in the *design*. Three items are implementation-side:
-DI-24 (`vv` needs tzdata — a conformance level above Core), DI-26 (vectors in CI) and
-DI-27 (five copies of the specifier tables). DI-26/27 belong to the spec-correction phase:
-rewrite `contents/` from DESIGN.md, then the gotime sync and migration guide.
+**Phase 3 — the paper (started 2026-10-29).** Design committed as `98b5f81`; commits are
+allowed again. `contents/` is being rewritten from DESIGN.md, one commit per chapter, each
+finished chapter sent to the author for review. Chapter files are zero-padded (`00.`, `01.`)
+so both build scripts order them identically; `#` = chapter, `##` = section, deeper headings
+become bold text.
 
-**Still not committed** — by the author's instruction.
+| Chapter | Files | Status |
+|---|---|---|
+| 1 Intro — abstract, purpose, scope, background | `contents/1.intro/` | **Done** |
+| 2 Language — claims, axioms, ladder + rung table, date/time/zone, modifiers, literals, grammar, errors, not expressible, parsing, locale, named layouts | `contents/2.nites/` | Next |
+| 3 Conformance — instants, vectors, changes from 1.0, migration | `contents/3.conformance/` (new) | |
+| 4 References | `contents/4.finalization/` (rename) | |
+| Retire duplicates: delete `misc/other/*`, README → short index, banner DESIGN.md as superseded design record (DI-27, P-01, B-01) | | |
+| Version 2.0 in `misc/metadata.md` and `.env` (B-08); full build check | | |
+
+**Next action:** write chapter 2 from DESIGN.md §3–§10 and §12.
+
 
 ## Severity
 
