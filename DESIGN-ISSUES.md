@@ -37,13 +37,13 @@ become bold text.
 | Chapter | Files | Status |
 |---|---|---|
 | 1 Intro — abstract, purpose, scope, background | `contents/1.intro/` | **Done** |
-| 2 Language — claims, axioms, ladder + rung table, date/time/zone, modifiers, literals, grammar, errors, not expressible, parsing, locale, named layouts | `contents/2.nites/` | Next |
+| 2 Language — claims, axioms, ladder + rung table, date/time/zone, modifiers, literals, grammar, errors, not expressible, parsing, locale, named layouts | `contents/2.nites/` | **Done** |
 | 3 Conformance — instants, vectors, changes from 1.0, migration | `contents/3.conformance/` (new) | |
 | 4 References | `contents/4.finalization/` (rename) | |
 | Retire duplicates: delete `misc/other/*`, README → short index, banner DESIGN.md as superseded design record (DI-27, P-01, B-01) | | |
 | Version 2.0 in `misc/metadata.md` and `.env` (B-08); full build check | | |
 
-**Next action:** write chapter 2 from DESIGN.md §3–§10 and §12.
+**Next action:** write chapter 3 (conformance, changes from 1.0, migration) from DESIGN.md §11, §13–§15; rename `3.finalization` to `4.finalization`.
 
 
 ## Severity
