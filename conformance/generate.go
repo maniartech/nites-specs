@@ -104,7 +104,7 @@ func main() {
 		{"ii", fmt.Sprintf("%02d", t.Minute()), "", false},
 		{"s", fmt.Sprintf("%d", t.Second()), "", false},
 		{"ss", fmt.Sprintf("%02d", t.Second()), "", false},
-		{"aa", strings.ToLower(t.Format("PM")), "am/pm marker; rung 1 is reserved", false},
+		{"aa", t.Format("PM"), "am/pm marker, uppercase as in 1.0; reads any case", false},
 		{"z", t.Format("Z07:00"), "Z only when the offset is exactly zero", false},
 		{"zz", t.Format("Z0700"), "", false},
 		{"o", t.Format("-07:00"), "never emits Z", false},
@@ -126,7 +126,6 @@ func main() {
 		{"mmmu", strings.ToUpper(t.Format("January")), "uppercase rung 4", false},
 		{"wwu", strings.ToUpper(t.Format("Mon")), "uppercase rung 3", true},
 		{"wwwu", strings.ToUpper(t.Format("Monday")), "uppercase rung 4", true},
-		{"au", strings.ToUpper(t.Format("PM")), "uppercase rung 2", false},
 	}
 	for _, n := range []int{1, 2, 3, 6, 9} {
 		v = append(v, Vector{strings.Repeat("f", n), nanos[:n], fmt.Sprintf("%d fractional digits", n), false})
@@ -141,7 +140,7 @@ func main() {
 		{"sql", "yyyy-mm-dd hu:ii:ss", t.Format("2006-01-02 15:04:05"), false},
 		{"compact", "yyyymmddhuiiss", t.Format("20060102150405"), false},
 		{"http", "www, dd mmm yyyy hu:ii:ss [GMT]", t.UTC().Format("Mon, 02 Jan 2006 15:04:05 GMT"), false},
-		{"kitchen", "h:ii aa", strings.ToLower(t.Format("3:04 PM")), false},
+		{"kitchen", "h:ii aa", t.Format("3:04 PM"), false},
 		{"stamp", "mmm db hu:ii:ss", t.Format("Jan _2 15:04:05"), false},
 		{"longdate", "mmmm d, yyyy", t.Format("January 2, 2006"), false},
 		{"ordinaldate", "yyyy-jjj", fmt.Sprintf("%04d-%03d", t.Year(), t.YearDay()), false},
@@ -217,7 +216,7 @@ func main() {
 		{"j", fmt.Sprintf("%d", t2.YearDay())},
 		{"jjj", fmt.Sprintf("%03d", t2.YearDay())},
 		{"jjb", fmt.Sprintf("%3d", t2.YearDay())},
-		{"aa", strings.ToLower(t2.Format("PM"))},
+		{"aa", t2.Format("PM")},
 	}
 
 	s := Suite{

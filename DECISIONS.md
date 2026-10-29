@@ -3,8 +3,11 @@
 Every design decision taken for NITES 2.0, with the reasoning and the alternatives that
 were rejected. This is the *why*; [DESIGN.md](DESIGN.md) is the *what*.
 
-**Status:** all decisions below are **finalised** unless marked otherwise.
-Open questions are collected in §Open at the end.
+**Status:** all decisions below are **finalised** unless marked otherwise. Superseded
+decisions are kept in place and marked, never deleted — the reversal history is the most
+useful part of this file. Open questions are collected in §Open at the end.
+
+**Last reconciled with DESIGN.md:** 2026-09-27.
 
 IDs are stable (`DEC-nn`) and are referenced from commit messages. Do not renumber.
 Findings in [REVIEW.md](REVIEW.md) are cross-referenced where a decision resolves one.
@@ -107,7 +110,7 @@ Layouts fold to lower case before tokenizing.
 set of naive first guesses that succeed — it serves *intuitive* directly.
 
 **Cost, stated openly.** A case-insensitive alphabet has half the symbols, which is why
-minutes are `i` and the 12-hour clock is `g` rather than cased variants. DEC-04 is what
+minutes are `i` and the 24-hour clock is `hu` rather than cased variants. DEC-04 is what
 makes that cost bearable.
 
 ---
@@ -118,7 +121,7 @@ makes that cost bearable.
 
 An unused rung is an error. The run is never re-read as a combination of shorter tokens.
 
-**Why.** Without this, a backtracking tokenizer emits `hhh` → `"1717"`, `sss` → `"2626"`,
+**Why.** Without this, a backtracking tokenizer emits `hhh` → `"055"`, `sss` → `"2626"`,
 `iii` → `"099"` — plausible output that passes code review. Not hypothetical: it is the
 mechanism behind 1.0's `hhh` → `"022"` (`hh`=`"02"` plus `h`=`"2"`), logged as **I-02**.
 
@@ -172,6 +175,9 @@ silently in production with wrong data.
 
 ### DEC-10 · One uniform ladder
 
+> **Amended** by DEC-29 (modifiers replace the last character) and DEC-34 (three
+> exceptions, not two). The ladder itself stands.
+
 | Rung | Meaning |
 |---|---|
 | 1 | the number, unpadded |
@@ -179,18 +185,22 @@ silently in production with wrong data.
 | 3 | the **short name** (3 letters), where the unit has one |
 | 4 | the **full name**, where the unit has one |
 
-Three m's give the three-letter month; three d's give the three-letter day. Each unit
+Three m's give the three-letter month; three w's give the three-letter weekday. Each unit
 declares which rungs it uses; unused rungs are errors (DEC-07).
 
 **Why.** This is the rule the grid is hacked along (DEC-04). It is also the most
 universally recognised convention in the field — Java, C#, LDML, Excel, Moment and day.js
 all share the name rungs.
 
-**Two deliberate exceptions,** both conventional, so a hacker who trips on them lands
-where every other language they have used would put them:
+**Three deliberate exceptions,** all conventional, so a hacker who trips on one lands where
+every other language they have used would put them:
 
 1. Rungs 3–4 select *names* rather than widths.
 2. `yy` truncates instead of padding — the only truncating specifier.
+3. `t` ordinals are width-agnostic — `dt` is two characters and emits `14th`.
+
+Stated generally: **the rung selects which form of the unit you get.** For most units the
+forms are widths; for units with names, rungs 3 and 4 are the names.
 
 Resolves **N-09**.
 
@@ -213,6 +223,10 @@ Resolves **N-10**.
 
 ### DEC-12 · `ddd`/`dddd` are the weekday; there is no separate weekday letter
 
+> **SUPERSEDED by DEC-28** (2026-09-13). Kept for the record — the reasoning below is why it
+> was first chosen, and DEC-28 records why it changed.
+
+
 **Why.** The weekday is the day's *name*. The 14th of March 2026 *is* Saturday, exactly as
 month 3 *is* March. A unit gets one letter and its name lives on rungs 3 and 4 — the same
 shape as `mmm`/`mmmm`. This is the C#, Excel, VBA and Moment convention, already in most
@@ -230,6 +244,10 @@ Resolves **N-06**.
 ---
 
 ### DEC-13 · `hh` is the 24-hour clock; `g`/`gg` is the 12-hour clock
+
+> **SUPERSEDED by DEC-27** (2026-09-13). Kept for the record — the reasoning below is why it
+> was first chosen, and DEC-27 records why it changed.
+
 
 **Why.** `hh:ii:ss` is the form every developer writes first, and under 1.0 it rendered
 14:30:45 as `02:30:45` with no AM/PM marker — unrecoverable. gotime's own documentation
@@ -267,8 +285,8 @@ Revises **N-12**, which earlier called `i` indefensible. That was wrong on the f
 specifier with no required decimal point, making any literal digit ambiguous. And counting
 zeros cannot express milli/micro/nano distinctly, which the named layouts demand.
 
-**Preserved:** the pad-vs-trim distinction `0`/`9` encoded is useful and is retained via
-named layouts (see §Open for the loose form).
+**Preserved:** the pad-vs-trim distinction `0`/`9` encoded is useful and is retained by the
+`c` modifier (DEC-31).
 
 **Bonus.** All digits are now literal — which 1.0 could not say.
 
@@ -278,12 +296,18 @@ Resolves **N-08**.
 
 ### DEC-16 · Day-of-year is `j`/`jjj`
 
-**Why.** It is a genuinely different unit from the day, so under DEC-12 it needs its own
+**Why.** It is a genuinely different unit from the day of month, so it needs its own
 letter. Precedent: strftime's `%j`.
 
 ---
 
 ### DEC-17 · Modifiers are `b`, `t`, `u`; unused letters are reserved
+
+> **SUPERSEDED in part** (2026-09-13). *How* modifiers attach is replaced by DEC-29 —
+> they replace the last character rather than trailing. The set gains `c` (DEC-31).
+> `w` is now assigned (DEC-28) and `g` is now unassigned (DEC-27). The reservation
+> principle below stands unchanged.
+
 
 One trailing modifier per token: `b` blank-pad (numeric, width ≥ 2), `t` ordinal (numeric,
 width 1, format-only), `u` uppercase (name-producing only).
@@ -313,9 +337,9 @@ here and was reversed:
    forces a second layer of escaping in exactly the languages NITES most wants to reach.
    `[` and `]` are string delimiters nowhere.
 2. **Closer prior art.** Moment.js and day.js use `[...]`, and NITES 2.0 has converged on
-   the Moment family anyway — `yyyy-mm-dd` tokens, `ddd`/`dddd` weekday (DEC-12).
-3. **It removes an awkward corner.** A possessive is `dddd['s]` rather than LDML's
-   `dddd'''s'`, because the apostrophe is a non-letter and needs no escaping.
+   the Moment family anyway — `yyyy-mm-dd` tokens, `www`/`wwww` weekday names.
+3. **It removes an awkward corner.** A possessive is `wwww['s]` rather than LDML's
+   `wwww'''s'`, because the apostrophe is a non-letter and needs no escaping.
 
 **Known clash:** Java's `DateTimeFormatterBuilder` uses `[...]` for optional sections.
 NITES has none, so there is no internal ambiguity — but it belongs in the migration notes.
@@ -327,7 +351,7 @@ Resolves **N-05**.
 ### DEC-19 · Brackets are escaped by doubling; there is no second escape mechanism
 
 `[[` is a literal `[`; `]]` is a literal `]`. The common case is the bracketed timestamp
-most log lines use: `[[yyyy-mm-dd hh:ii:ss]]` → `[2026-03-14 17:09:26]`.
+most log lines use: `[[yyyy-mm-dd hu:ii:ss]]` → `[2026-03-14 17:09:26]`.
 
 Positionally:
 
@@ -390,9 +414,15 @@ Resolves **N-11**.
   make it configurable.
 - **Strict validation.** `2026-02-30` is rejected. No lenient mode.
 - **No implicit whitespace flexibility.**
-- **Derived fields** (`q`, the name rungs) validate on input but cannot determine the
-  date. `j` can — `yyyy-jjj` is the ISO ordinal date.
-- **Round-trip is guaranteed** for layouts of round-trippable specifiers.
+- **Derived fields** (`q`, `w`, the name rungs, a marker beside `hu`) validate on input but
+  cannot determine the date. `j` can — `yyyy-jjj` is the ISO ordinal date.
+- **Round-trip is guaranteed** for layouts of round-trippable specifiers. `yy` is
+  conditionally round-trippable — only inside the century window.
+- **Absent fields** default to year 1, month 1, day 1, `00:00:00.000000000`, UTC.
+- **Leap seconds are rejected** — `:60` is not a valid second.
+
+Extended by DEC-33 (locality), DEC-34 (shape matching), DEC-35 (12-hour without a marker)
+and DEC-36 (names read in any case).
 
 **Why.** Unpinned defaults are how the same string comes to mean different instants in
 different languages — the precise failure NITES exists to prevent. A configurable window
@@ -403,6 +433,8 @@ Resolves **N-13**, **N-14**, **N-15**, **N-16**, **N-17**.
 ---
 
 ### DEC-23 · en-US core, with a defined locale extension point
+
+> **Amended** by DEC-37, which locks the approach and says what a language pack contains.
 
 v1 defines exact en-US output for every name-producing specifier, so conformance is fully
 testable without a locale database. An implementation MAY accept a locale that substitutes
@@ -421,7 +453,9 @@ Resolves **N-20**, **D-03**.
 
 ## Conformance
 
-### DEC-24 · Conformance is anchored on one reference instant
+### DEC-24 · Conformance is anchored on reference instants
+
+> **Amended** (2026-09-13): there are now **two** instants — see the end of this entry.
 
 ```
 2026-03-14T17:09:26.535897932+05:30     zone: Asia/Kolkata
@@ -435,6 +469,17 @@ is in the afternoon, and its minute is a single digit so padding is exercised.
 The zone **MUST** be the IANA zone, not a bare `+05:30` offset: a fixed-offset zone
 carries no identifier, so `vv` would be unproducible and the suite untestable.
 
+**A second instant was added** once the 12- and 24-hour clocks became separate tokens:
+
+```
+2026-02-05T06:07:08+05:30     zone: Asia/Kolkata
+```
+
+Every field is a single digit, so padding is observable everywhere. **Neither instant alone
+is sufficient:** the primary separates the clocks (`h`→`5`, `hu`→`17`) but cannot show
+single-digit padding; the secondary shows padding (`hh`→`06`, `h`→`6`) but cannot separate
+the clocks, since both read `6` in the morning.
+
 Resolves **D-06**.
 
 ---
@@ -442,8 +487,9 @@ Resolves **D-06**.
 ### DEC-25 · Expected values are computed, never hand-written
 
 [conformance/vectors.json](conformance/vectors.json) is generated by
-[conformance/generate.go](conformance/generate.go) — 42 specifiers, 16 named layouts and
-7 escaping examples. Every value in DESIGN.md is checked against it.
+[conformance/generate.go](conformance/generate.go) — 52 specifiers, 16 named layouts,
+7 escaping, 6 fraction and 26 padding examples across the two instants. Every value in
+DESIGN.md is checked against it.
 
 **Why.** A hand-typed conformance table drifts from arithmetic error, and a table in a PDF
 cannot run in CI. This is the artefact that would have caught every drift item in
@@ -463,27 +509,278 @@ a token language. 1.0's registry defined `date` two contradictory ways and descr
 layouts in prose using `MM` for both month and minute — reproducing, inside the spec, the
 exact ambiguity the paper exists to eliminate.
 
-`http` converts to UTC before formatting per RFC 7231; that is part of the definition, not
-a caller responsibility.
+`http` converts to UTC before formatting per RFC 7231. That conversion is not expressible
+in its definition string, so `http` is marked intrinsic (DEC-39, DI-29).
 
 Resolves **D-01**, **N-18**.
 
 ---
 
+## Decided after the first draft
+
+Everything below was settled after DECISIONS.md was first written (2026-09-12). Four of the
+six changes to the grid share one reason, worth stating once:
+
+> **Preserving a 1.0 spelling turns a migration hazard into a non-event.** A token that
+> keeps its 1.0 meaning cannot surprise anyone; a token that changes meaning *while staying
+> valid* surprises silently, which no error can catch. So wherever a 1.0 spelling could be
+> kept, it was — `hh`, `www`/`wwww`, `aa` — and where one had to go, it was made an error
+> rather than given a new meaning — `ddd`, `a`.
+
+That is a stronger reason than familiarity, and it is why only one silently-changing layout
+remains between 1.0 and 2.0 (`.000`, DEC-38).
+
+---
+
+### DEC-27 · Hours: `h`/`hh` are the 12-hour clock, `hu` is the 24-hour clock
+
+Supersedes DEC-13.
+
+```
+h   -> 5      12-hour, unpadded
+hh  -> 05     12-hour, padded
+hu  -> 17     24-hour
+```
+
+**Why.** `hh` meant the 12-hour clock in 1.0; keeping it removes a silent migration trap
+(see above). The 24-hour clock then needed a short spelling: `hhh`/`hhhh` made the
+commonest machine format the most verbose token in the language, and `yyyymmddhhhhiiss` is
+hard to read. `hu` is two characters for two digits, so the width mnemonic holds, and
+`compact` becomes `yyyymmddhuiiss`. `g` is gone.
+
+**Rejected:** `k`/`kk` for the 24-hour clock (LDML precedent, keeps `u` single-meaning,
+allows `kb`). The author preferred one letter per unit.
+
+**Accepted cost:** no blank-padded 24-hour form — `hu` has spent the modifier slot. Rare in
+practice.
+
+Resolves **N-07**, **I-02**, **DI-06**.
+
+---
+
+### DEC-28 · The `w` family is the weekday; `d` is day of month only
+
+Supersedes DEC-12.
+
+```
+w -> 6    ww -> 06    www -> Sat    wwww -> Saturday
+```
+
+`ddd` and `dddd` are errors.
+
+**Why.** `www`/`wwww` meant the weekday in 1.0; keeping them removes a silent migration
+trap. And `ddd` meant day-of-*year* in 1.0 — giving it a new valid meaning would have been
+a silent change, whereas making it an error makes the migration loud, with a message that
+names both replacements. `w` is also cleaner than in 1.0, which overloaded it with
+week-of-year; with week fields gone (DEC-21), `w` is one unit with a full ladder.
+
+Resolves **N-06**.
+
+---
+
+### DEC-29 · A modifier replaces the last character; a token's length is its rung
+
+Supersedes DEC-17's attachment rule.
+
+```
+mmm  -> Mar      mmu   -> MAR      (both rung 3)
+mmmm -> March    mmmu  -> MARCH    (both rung 4)
+dd   -> 05       db    -> " 5"     (both rung 2)
+```
+
+**Why.** Appending would make `mmmu` four characters but rung 3, breaking the rule that the
+token's length is its rung. Replacing keeps the rule for every token, modified or not, and
+recovers 1.0's own spellings for blank-pad and ordinals (`db`, `dt`, `mt`).
+
+**Accepted cost:** a rung-1 token cannot carry a modifier — the modifier needs a character
+to replace.
+
+---
+
+### DEC-30 · `aa` writes `PM`, exactly as 1.0; no `au`, no lowercase modifier
+
+```
+aa -> PM    (reads PM, pm, Pm)
+```
+
+Rung 1 (`a`) is **reserved** and an error. `au` is an error — `aa` is already uppercase.
+
+**Why.** `aa` = `PM` is 1.0's spelling, so it cannot surprise anyone. `a` meant `pm` in 1.0;
+giving it any other meaning would be silent, so it errors instead. A lowercase `pm` would
+need a new modifier (`l`); it was left out to keep v1 small and can be added later without
+breaking anything.
+
+**Reversal path:** this went `a`=`pm` → `aa`=`pm`/`au`=`PM` → `a`=`p` narrow → `aa`=`PM`.
+Each step fixed one problem; the last is the only one with no silent-migration cost.
+
+Resolves **DI-22**.
+
+---
+
+### DEC-31 · `c` is the compact-fraction modifier
+
+```
+ffc        -> 12          for .120   (up to 3 digits, trailing zeros dropped)
+ffffffffc  -> 5           for .500   (up to 9 digits)
+ffffffffc  -> 0           for .000   (never below one digit)
+```
+
+**Why.** RFC 3339 allows any number of fractional digits, and NITES is a general-purpose
+format, so it must be able to produce them. Never trimming below one digit matches RFC
+3339's `1*DIGIT` and means `.fffc` can never leave a dangling decimal point.
+
+Read the token's *length*, not its f's: `ffc` is three characters, so three digits.
+
+---
+
+### DEC-32 · Blank-pad wherever the value can be narrower than the rung
+
+`qb`, `mb`, `db`, `wb`, `hb`, `ib`, `sb`, `jjb` are all legal.
+
+**Why.** Symmetry: wherever there is a zero-padded form, there is a space-padded one. The
+rule gives principled exclusions rather than arbitrary ones — `yb` is an error because
+`yy` is always exactly two digits; fractions and zone forms are fixed-width; names are not
+numbers; `hu` has no modifier slot left (DEC-27).
+
+Resolves **DI-15**.
+
+---
+
+### DEC-33 · Tokens are local (axiom A6)
+
+Every token reads or writes only its own field. No token inspects another, and no token's
+meaning depends on what else the layout contains. Fields are combined once, at resolution.
+
+**Why.** A hackability property first: if `hh` meant something different depending on
+whether `aa` appeared later, you would have to read a whole layout to know what any part of
+it did. It also has teeth — it forbids rules of the form *"X requires Y elsewhere"*, and it
+is why an earlier draft's "12-hour requires a marker" error was deleted rather than
+refined. Derived fields turn out to be the same mechanism.
+
+**Open edge:** A6 governs token *meaning*, not compile-time *well-formedness* — the
+adjacency check is still allowed. DESIGN.md A6 now says so (DEC-39, DI-31).
+
+---
+
+### DEC-34 · A layout is a shape template; there are no optional sections
+
+`hh:ii` matches `12:05` and does **not** match `12:05 AM`; `hh:ii aa` matches `12:05 AM`
+and does not match `12:05`.
+
+**Why.** It is axiom A1 run backwards. A layout is a picture of its output, so it is equally
+a picture of its input, and parsing is matching against that picture. Optional sections
+fall out rather than being separately forbidden: a picture with optional parts is not a
+picture of anything in particular.
+
+---
+
+### DEC-35 · A 12-hour layout without a marker: nothing is guessed, nothing is transformed
+
+| Layout | Accepts | `12:05` gives |
+|---|---|---|
+| `hh:ii` | hours 1–12 | `12:05` — no marker, so no transformation |
+| `hh:ii aa` | hours 1–12 | `00:05` for `12:05 AM` |
+| `hu:ii` | hours 0–23 | `12:05` |
+
+**Why.** Follows directly from DEC-33 and DEC-34: the hour token contributes its hour; a
+marker, if the layout has one, contributes a meridiem; resolution combines what is there.
+`hh:ii` still does real work — it rejects `17:09`, because 17 is not a 12-hour reading.
+
+**Reversal path:** the author first said "assume AM" (silently wrong half the time); the
+reviewer then proposed a compile error, misreading *"when the user doesn't write it, ignore
+it"* — which meant ignore the **marker**, not require one.
+
+Resolves **DI-04**.
+
+---
+
+### DEC-36 · Names are read in any case and written in canonical case
+
+Reading: month, weekday and quarter names and the am/pm marker match case-insensitively —
+`MAR`, `Mar`, `mar` are the same. Writing: always the canonical form (`Mar`, `Saturday`,
+`PM`). Names are read by **longest match** against that rung's set.
+
+**Why.** Real input has inconsistent casing; strict matching would make `12:05 pm` fail
+against a layout that writes `PM`. Case modifiers therefore affect writing only.
+
+In v1 every name is English, so this is plain ASCII case-insensitivity — no Unicode
+dependency.
+
+Resolves **DI-30**.
+
+---
+
+### DEC-37 · English only in v1; other languages are added later, only additively
+
+Locks DEC-23.
+
+A language pack will contain: the name lists, an **ordinal rule** (not a suffix list), and a
+case-insensitive matching rule — recommended as Unicode default case folding after NFC, with
+no Turkish tailoring unless the pack asks for it. Every pack must obey two rules: **accents
+are never ignored** (`Marz` is not `März`), and **names within a rung stay distinct** once
+case is ignored.
+
+Three needs are recorded for later, none affecting v1: ordinals follow a rule rather than a
+suffix (`14th`, `14.`, `14e`); short names are not always three letters (`janv.`); some
+languages change a month's form inside a date (Russian `март` / `14 марта`).
+
+**Why.** The layout never changes; only the words do. Anything that keeps that true is
+additive and can wait.
+
+---
+
+### DEC-38 · Migration is a written guide for gotime users, not a tool
+
+**Why.** After DEC-27, DEC-28 and DEC-30, exactly **one** 1.0 layout changes meaning while
+staying valid: digit runs like `.000`, which were fractional seconds in 1.0 and are literal
+digits in 2.0. Everything else is either unchanged or now an error that names its
+replacement. One silent change is well served by one prominent warning in a guide; a tool
+would be disproportionate.
+
+The guide is written when gotime syncs to 2.0 (DEC-02). gotime is already on v2, so that
+release will most likely be gotime v3.
+
+Resolves **DI-05**.
+
+---
+
+### DEC-39 · Small gaps closed by default (2026-10-29)
+
+Seven loose ends, settled with the recommended defaults.
+
+1. **Rung table is normative** (DI-14). DESIGN.md §4 now tabulates unit × rung → form or
+   error, so `yyy`, `ddd`, `jj`, `hhhhh` and `qqqqq` behave identically everywhere.
+2. **Era stays reserved** (DI-07). BC dates are rare; `e` costs nothing to hold.
+3. **`qqqq` stays `1st quarter`** (DI-08, DI-13). It matches LDML's en-US value, so a later
+   move to CLDR names changes nothing. The ordinal rule living in two places is noted for
+   the locale hook, not fixed.
+4. **`yyyb` is an error** (DI-28). `yyyy` always zero-pads to four digits (`0999`), so
+   blank-padding can never apply — the same reason `yb` is an error. No third reference
+   instant is needed and no year range is declared out of scope.
+5. **`http` is intrinsic** (DI-29). Its UTC conversion cannot be written in a layout
+   string, so the registry honestly has two kinds of entry.
+6. **A6 governs token semantics, not layout well-formedness** (DI-31). Compile-time checks
+   such as ambiguous adjacency may inspect the whole layout; nothing at format or parse
+   time may.
+7. **`qqu` is an error.** `Q1` is already uppercase, so `u` there would change nothing —
+   the same reasoning that makes `au` an error.
+
+---
+
 ## Open
 
-Not yet decided. Listed so they are visible rather than forgotten.
+Nothing awaits the author. Remaining items are implementation-side and tracked in
+DESIGN-ISSUES.md:
 
-| # | Question | Notes |
+| # | Item | Notes |
 |---|---|---|
-| 1 | **`g` for the 12-hour clock** | PHP precedent, but the weakest mnemonic in the language. Alternative `hh12` is unmistakable but puts digits in the token space. |
-| 2 | **`qqqq` = `1st quarter`** | The only full name that is not a proper noun, and it overlaps conceptually with the `t` ordinal modifier. Alternative: `Quarter 1`. |
-| 3 | **`j` for day-of-year** | No precedent except strftime's `%j` — probably enough. |
-| 4 | **`v`/`vv` split for zone names** | Confirm abbreviation at rung 1, IANA identifier at rung 2. |
-| 5 | **Java bracket clash** | `[...]` is optional-sections in `DateTimeFormatterBuilder`. Needs a line in the migration notes. |
-| 6 | **Trailing-zero-trimmed fractions** | Currently only via named layouts. Would become a modifier if demand appears. |
-| 7 | **Era specifier** | `e` reserved; not defined in v1. |
-| 8 | **Making intuitiveness measurable** | Predict/produce tests without documentation, scored head-to-head against strftime, Go and LDML. Would turn the acronym's central word from an assertion into a result, and would be novel — no comparative usability data on date-format languages appears to exist. |
+| 1 | **`vv` parsing needs tzdata** (DI-24) | Becomes a conformance level above Core. |
+| 2 | **Java bracket clash** | `[...]` means optional sections in `DateTimeFormatterBuilder`. Belongs in the migration guide. |
+| 3 | **Making intuitiveness measurable** | Predict/produce tests without documentation, scored against strftime, Go and LDML. Would turn the acronym's central word from an assertion into a result. |
+| 4 | **Vectors in CI; duplicate tables** (DI-26, DI-27) | Done in the later spec-correction phase. |
+
+Settled since the first draft and removed from this list: `g` (gone — DEC-27), `j` (kept),
+`v`/`vv` (kept), trimmed fractions (DEC-31), era, `qqqq`, `yyyb` and `http` (DEC-39).
 
 ---
 
@@ -498,3 +795,9 @@ Recorded because the reasoning matters more than the outcome.
 | Intuitiveness should be replaced by a falsifiable claim | Intuitiveness is the goal; the *assertion* is what gets replaced by a mechanism (DEC-03) | The original phrasing implied dropping the thesis. It is half the acronym and axiom A1. |
 | `ddd` must never be the weekday, because repetition must not change field | `ddd` is the weekday (DEC-12) | The real line is unit vs rendering. Name-of-the-unit is a rendering change; day-of-month → day-of-year is a unit change. |
 | Run-splitting is a legitimate trade for a simpler tokenizer | Never split (DEC-07) | Splitting requires backtracking; no-split is a single forward scan. It is simpler *and* safer, so there was no trade. |
+| `hh` = 24-hour, `g` = 12-hour | `hh` = 12-hour, `hu` = 24-hour (DEC-27) | Keeping 1.0's `hh` removes a silent trap; `hu` keeps the common case short. |
+| `ddd`/`dddd` = weekday | `w` family = weekday; `ddd` an error (DEC-28) | Keeping 1.0's `www`/`wwww` removes a silent trap, and an error on `ddd` makes the day-of-year migration loud. |
+| Modifiers append (`mmmu`) | Modifiers replace the last character (`mmu`) (DEC-29) | Keeps "a token's length is its rung" true for every token. |
+| `a` = `pm`, then `aa` = `pm` / `au` = `PM` | `aa` = `PM`, as in 1.0 (DEC-30) | The only choice with no silent-migration cost. |
+| 12-hour without a marker: assume AM, then a compile error | Nothing is transformed (DEC-35) | Assuming is silently wrong; the error rested on a misreading. Locality (DEC-33) gives the answer directly. |
+| A migration linter is required | A written guide (DEC-38) | With one silent change left, a guide is proportionate. |

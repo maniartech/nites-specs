@@ -130,8 +130,8 @@
     },
     {
       "token": "aa",
-      "expected": "pm",
-      "note": "am/pm marker; rung 1 is reserved"
+      "expected": "PM",
+      "note": "am/pm marker, uppercase as in 1.0; reads any case"
     },
     {
       "token": "z",
@@ -244,11 +244,6 @@
       "format_only": true
     },
     {
-      "token": "au",
-      "expected": "PM",
-      "note": "uppercase rung 2"
-    },
-    {
       "token": "f",
       "expected": "5",
       "note": "1 fractional digits"
@@ -318,7 +313,7 @@
     {
       "name": "kitchen",
       "definition": "h:ii aa",
-      "expected": "5:09 pm"
+      "expected": "5:09 PM"
     },
     {
       "name": "stamp",
@@ -538,7 +533,7 @@
     },
     {
       "token": "aa",
-      "expected": "am"
+      "expected": "AM"
     }
   ]
 }

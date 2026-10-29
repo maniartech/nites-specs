@@ -10,27 +10,30 @@ IDs are stable (`DI-nn`). Do not renumber.
 
 ## ▶ RESUME HERE
 
-**Current state (2026-09-12):** DI-01 is **fixed** — DESIGN.md has been rewritten to
-match the agreed design and every value in it is verified against the conformance vectors
-(no mismatches, nothing missing, no stale tokens). DI-03 is fixed: `conformance/` now
-carries the current generator and vectors — 53 specifiers, 16 named layouts, two reference
-instants, plus escaping, fraction and padding example sets.
+**Current state (2026-09-26):** Locked today — **reading ignores capitals** for all names;
+**`aa` writes `PM`** exactly as 1.0 did (no `au`, no lowercase modifier); **English only**
+in v1, with other languages to be added later **only additively** (DESIGN.md §10, which now
+lists what a language pack contains and three known needs for later). DI-22 and DI-30 fixed.
 
-Also closed in the same pass, because the rewrite had to settle them: **DI-06** (`hu`
-replaces `hhhh`), **DI-09** (the ladder restated as *the rung selects the form*, exceptions
-down from four to three), **DI-10**, **DI-11**, **DI-12**, **DI-15** (modifier matrix plus
-the blank-pad legality rule), **DI-16**–**DI-20**, **DI-23** (§15 migration table) and
-**DI-25**.
+With `aa` back to its 1.0 spelling, **`.000` is now the only silently-changing layout**
+between 1.0 and 2.0.
 
-**Still open: 10.** The five in section B need an author decision; the rest are editorial
-or downstream.
+DESIGN.md, the generator and the vectors are consistent — verified: all values match.
 
-**Next action:** **DI-02** — reconcile DECISIONS.md, which still carries DEC-12, DEC-13 and
-DEC-17 as live when all three are superseded, and is missing entries for the am/pm rungs,
-the `c` modifier, the replace-last rule and the hour redesign.
+**DI-02 fixed (2026-09-27).** DECISIONS.md is reconciled: 38 decisions, three marked
+superseded in place, twelve new, no dangling references. DI-05 decided: a migration guide
+for gotime users, no tool.
 
-**Then:** the five decisions in section B, since they are the only items that need the
-author rather than the editor.
+**2026-10-29 — design is closed.** DI-07, 08, 13, 14, 28, 29, 31 fixed (DEC-39): rung table
+is normative in DESIGN.md §4; `http` is intrinsic; A6 scope sentence added; `yyyb` and `qqu`
+are errors; era stays reserved; `qqqq` stays `1st quarter`.
+
+**Next action:** nothing remains in the *design*. Three items are implementation-side:
+DI-24 (`vv` needs tzdata — a conformance level above Core), DI-26 (vectors in CI) and
+DI-27 (five copies of the specifier tables). DI-26/27 belong to the spec-correction phase:
+rewrite `contents/` from DESIGN.md, then the gotime sync and migration guide.
+
+**Still not committed** — by the author's instruction.
 
 ## Severity
 
@@ -52,7 +55,7 @@ author rather than the editor.
 | ID | Issue | Severity | Status |
 |---|---|---|---|
 | DI-01 | DESIGN.md contradicts the design in five places | Critical | **Fixed** |
-| DI-02 | DECISIONS.md has three superseded decisions | Critical | Open |
+| DI-02 | DECISIONS.md has three superseded decisions | Critical | **Fixed** |
 | DI-03 | Committed `conformance/` is stale against the working vectors | High | **Fixed** |
 
 ### B. Open decisions — need the author
@@ -60,10 +63,10 @@ author rather than the editor.
 | ID | Issue | Severity | Status |
 |---|---|---|---|
 | DI-04 | 12-hour parsing with no am/pm marker | High | **Fixed** — no transformation applied |
-| DI-05 | Is the 1.0→2.0 linter a required deliverable? | High | Open |
+| DI-05 | Is the 1.0→2.0 linter a required deliverable? | High | **Decided** — migration guide, no tool |
 | DI-06 | `hhhh` is the most verbose token and the commonest case | Medium | **Fixed** — `hu` |
-| DI-07 | Era specifier: define, or keep `e` reserved? | Low | Open |
-| DI-08 | `qqqq` — `1st quarter` or `Quarter 1`? | Low | Open |
+| DI-07 | Era specifier: define, or keep `e` reserved? | Low | **Fixed — `e` stays reserved** |
+| DI-08 | `qqqq` — `1st quarter` or `Quarter 1`? | Low | **Fixed — stays `1st quarter`** |
 
 ### C. Claims that are no longer true as written
 
@@ -73,13 +76,13 @@ author rather than the editor.
 | DI-10 | `t` ordinals are width-agnostic | Medium | **Fixed** — stated as exception 3 |
 | DI-11 | `yy` is only conditionally round-trippable | Medium | **Fixed** |
 | DI-12 | Rung-1 uppercase is unexpressible | Low | **Fixed** — noted at am/pm rung 1 |
-| DI-13 | `qqqq` overlaps `qt` | Low | Open |
+| DI-13 | `qqqq` overlaps `qt` | Low | **Fixed — noted; kept with DI-08** |
 
 ### D. Specification gaps
 
 | ID | Issue | Severity | Status |
 |---|---|---|---|
-| DI-14 | No normative rung table | High | Open |
+| DI-14 | No normative rung table | High | **Fixed — rung table in §4** |
 | DI-15 | No modifier validity matrix; well-formed dead cells exist | High | **Fixed** — matrix + blank-pad rule |
 | DI-16 | Fields absent from a parse layout have no defined default | Medium | **Fixed** |
 | DI-17 | Leap seconds undefined | Low | **Fixed** |
@@ -92,7 +95,7 @@ author rather than the editor.
 | ID | Issue | Severity | Status |
 |---|---|---|---|
 | DI-21 | `.000` silently becomes a literal | High | Documented in §15; needs DI-05 |
-| DI-22 | `aa` flips case from 1.0 | Low | Documented in §15 |
+| DI-22 | `aa` flips case from 1.0 | Low | **Fixed** — `aa` writes `PM`, as in 1.0 |
 | DI-23 | No 1.0→2.0 mapping table exists yet | High | **Fixed** — DESIGN.md §15 |
 
 ### F. Conformance and tooling
@@ -103,10 +106,10 @@ author rather than the editor.
 | DI-25 | Two reference instants are required; not yet normative | Medium | **Fixed** |
 | DI-26 | Vectors are not wired into CI | Medium | Open |
 | DI-27 | There are now five copies of the specifier tables | High | Open |
-| DI-28 | `yyyb` is legal but not demonstrable by either instant | Low | Open |
-| DI-29 | `http`'s UTC conversion is not expressible in its definition | Medium | Open |
-| DI-30 | Input case-sensitivity for name-valued tokens is unspecified | High | Open |
-| DI-31 | A6's scope does not distinguish token meaning from layout well-formedness | Medium | Open |
+| DI-28 | `yyyb` is legal but not demonstrable by either instant | Low | **Fixed — `yyyb` is an error** |
+| DI-29 | `http`'s UTC conversion is not expressible in its definition | Medium | **Fixed — `http` is intrinsic** |
+| DI-30 | Input case-sensitivity for name-valued tokens is unspecified | High | **Fixed** — names read in any case |
+| DI-31 | A6's scope does not distinguish token meaning from layout well-formedness | Medium | **Fixed — A6 scope sentence added** |
 
 ---
 
@@ -140,7 +143,7 @@ DESIGN.md.
 
 ## DI-02 · DECISIONS.md has three superseded decisions
 
-**Severity:** Critical · **Status:** Open
+**Severity:** Critical · **Status:** **Fixed** (2026-09-27) — DEC-12, DEC-13, DEC-17 marked superseded in place; DEC-27 to DEC-38 added; reversal table and Open list updated
 
 | Decision | Status |
 |---|---|
@@ -220,7 +223,7 @@ is nothing ambiguous to reject: the value is simply read as written.
 
 ## DI-05 · Is the 1.0→2.0 linter a required deliverable?
 
-**Severity:** High · **Status:** Open
+**Severity:** High · **Status:** **Decided** — migration guide, no tool
 
 Some 1.0 layouts are valid 2.0 layouts with different meanings, so the language's
 loud-failure guarantee cannot catch them (see DI-21, DI-22). A mechanical linter is the
@@ -235,7 +238,14 @@ only (DI-23) and left to implementations.
 **Recommendation:** required. A clean-slate break without mechanical migration support
 puts the cost on every user rather than once on the spec.
 
-**Decision:**
+**Decision (2026-09-26).** **No checking tool.** Instead, a **written migration guide for
+gotime users**, from NITES 1.x layouts to 2.x. The guide must give the silent case — digit
+runs like `.000` — the most prominent place, since the language itself cannot catch it.
+
+Now that `aa` is unchanged (DI-22), `.000` is the *only* silent change, which is what makes
+a guide sufficient: one well-flagged warning does the job a tool would have done.
+
+The guide is written when gotime syncs to 2.0 (DEC-02), not before.
 
 ---
 
@@ -265,13 +275,13 @@ form and diverges from gotime v2, which already implements `hhhh` as 24-hour.
 1.0's spec (`hhh`) and 1.0's implementation (`hhhh`) remain valid, which resolves
 REVIEW.md **I-02** rather than picking a side.
 
-**Decision:**
+**Decision:** Recommendation taken (DEC-39).
 
 ---
 
 ## DI-07 · Era specifier
 
-**Severity:** Low · **Status:** Open
+**Severity:** Low · **Status:** **Fixed** — `e` stays reserved
 
 `e` is reserved and no era specifier is defined. Negative years format with a leading
 `-` under proleptic Gregorian with astronomical numbering.
@@ -279,13 +289,13 @@ REVIEW.md **I-02** rather than picking a side.
 **Recommendation:** keep reserved for v1. BC dates are rare and the reservation costs
 nothing.
 
-**Decision:**
+**Decision:** Recommendation taken (DEC-39).
 
 ---
 
 ## DI-08 · `qqqq` — `1st quarter` or `Quarter 1`?
 
-**Severity:** Low · **Status:** Open
+**Severity:** Low · **Status:** **Fixed** — stays `1st quarter`
 
 `1st quarter` is LDML's en-US value, so it stays aligned if names later delegate to CLDR
 (DEC-23). But it is the only full name that is not a proper noun, and it duplicates the
@@ -293,7 +303,7 @@ ordinal logic that `qt` already provides (DI-13).
 
 **Recommendation:** keep `1st quarter`, for the CLDR alignment.
 
-**Decision:**
+**Decision:** Recommendation taken (DEC-39).
 
 ---
 
@@ -364,7 +374,7 @@ cannot express case.
 
 ## DI-13 · `qqqq` overlaps `qt`
 
-**Severity:** Low · **Status:** Open
+**Severity:** Low · **Status:** **Fixed** — noted; kept with DI-08
 
 `qqqq` → `1st quarter` and `qt` → `1st` both produce English ordinals, from different
 mechanisms. Harmless redundancy, but the ordinal rule now lives in two places, which
@@ -378,7 +388,7 @@ matters for the locale hook (DEC-23).
 
 ## DI-14 · No normative rung table
 
-**Severity:** High · **Status:** Open
+**Severity:** High · **Status:** **Fixed** — rung table in §4
 
 §4 says "each unit declares which rungs it uses" but never tabulates them, so the
 "unused rung" error (§7) cannot be implemented consistently. Two implementers would
@@ -477,18 +487,18 @@ with no error, producing a timestamp whose fraction is always zero.
 **Not fixable in the language.** Freeing digits to be literal was deliberate and is worth
 keeping. This is the strongest argument for DI-05.
 
-**Fix.** Linter rule, plus a prominent entry in the migration table (DI-23).
+**Fix.** The most prominent warning in the gotime migration guide (DI-05), plus the migration table (DI-23).
 
 ---
 
 ## DI-22 · `aa` flips case from 1.0
 
-**Severity:** Low · **Status:** Documented in DESIGN.md §15
+**Severity:** Low · **Status:** **Fixed** — `aa` writes `PM` exactly as 1.0 did, so there is no flip
 
 1.0: `aa` → `PM`. 2.0: `aa` → `pm`, with `au` → `PM`. Silent, but cosmetic — no
 timestamp is wrong, only its casing.
 
-**Fix.** Migration table entry; linter warning.
+**Fix.** Resolved — see DI-30; `aa` is unchanged from 1.0.
 
 ---
 
@@ -568,7 +578,7 @@ from DESIGN.md, and resolve `README.md` under REVIEW.md **B-01**.
 
 ## DI-28 · `yyyb` is legal but not demonstrable
 
-**Severity:** Low · **Status:** Open
+**Severity:** Low · **Status:** **Fixed** — `yyyb` is an error
 
 The blank-pad rule (§4) makes `yyyb` legal — year 999 would render `" 999"` rather than
 `"0999"`. Neither reference instant can show it, since both are 2026, so the conformance
@@ -585,7 +595,7 @@ want.
 
 ## DI-29 · `http`'s UTC conversion is not expressible in its own definition
 
-**Severity:** Medium · **Status:** Open
+**Severity:** Medium · **Status:** **Fixed** — `http` is intrinsic
 
 §12 claims every named layout is "written in NITES itself so it is checkable". That is
 false for `http`: its definition is `www, dd mmm yyyy hu:ii:ss [GMT]`, but it also
@@ -612,7 +622,14 @@ a hidden non-local step.
 
 ## DI-30 · Input case-sensitivity for name-valued tokens is unspecified
 
-**Severity:** High · **Status:** Open
+**Severity:** High · **Status:** **Fixed** (2026-09-26)
+
+**Decision (2026-09-26).** Names are **read in any case** and **written in canonical case**.
+`aa` writes `PM` (as 1.0 did) and reads `PM`, `pm`, `Pm`; `mmm` writes `Mar` and reads
+`MAR`, `Mar`, `mar`. No `au` and no lowercase modifier in v1 — both would add surface for
+little gain and can be added later without breaking anything. Names are read by longest
+match. This also removed DI-22. Localization was locked at the same time: English only in
+v1, other languages added later and only additively (DESIGN.md §10).
 
 A2 says *layouts* fold to lower case. Nothing says anything about the **input** being
 parsed. So it is undefined whether `aa` matches `AM`, whether `mmm` matches `MAR` or
@@ -638,7 +655,7 @@ unaffected — output casing is still exactly what the token specifies.
 
 ## DI-31 · A6's scope does not distinguish token meaning from layout well-formedness
 
-**Severity:** Medium · **Status:** Open
+**Severity:** Medium · **Status:** **Fixed** — A6 scope sentence added
 
 A6 says no token's meaning depends on what else the layout contains. Read literally, that
 appears to forbid the **ambiguous adjacency** check (§7 error 7), which is inherently a

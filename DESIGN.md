@@ -187,6 +187,11 @@ exists mainly to be misused — loose ISO week numbers, hours-only offsets, an u
 inspects any other token, and no token's meaning depends on what else the layout contains.
 Fields are combined once, at resolution, after every token has contributed.
 
+A6 governs token **semantics**, not layout well-formedness. Compile-time checks may inspect
+the whole layout — rejecting ambiguous adjacency (§7) or a format-only token in a parsing
+layout — because they decide whether a layout is accepted and never change what a token
+means. Nothing at format or parse time may.
+
 This is a hackability property before it is an implementation one: if `hh` meant something
 different depending on whether `aa` appeared later in the layout, the grid could not be
 hacked — you would have to read the whole layout to know what any part of it did. Locality
@@ -228,6 +233,38 @@ name.
 Three m's give the three-letter month. Three w's give the three-letter weekday. Each unit
 declares which rungs it uses; unused rungs are errors, never silently split into smaller
 tokens (§6).
+
+### The rung table (normative)
+
+This table is the single definition of which runs are valid. A cell is the form the rung
+produces, or **error**. Every run longer than the last listed rung is an error, and
+a modifier (below) never adds a rung — it replaces the last letter.
+
+| Unit | Letter | 1 | 2 | 3 | 4 | longer |
+|---|---|---|---|---|---|---|
+| year | `y` | error | 2 digits, truncated | error | 4 digits | error |
+| quarter | `q` | number | padded | `Q1` | `1st quarter` | error |
+| month | `m` | number | padded | short name | full name | error |
+| day of month | `d` | number | padded | error | error | error |
+| weekday | `w` | number | padded | short name | full name | error |
+| day of year | `j` | number | error | padded to 3 | error | error |
+| hour, 12-hour | `h` | number | padded | error | error | error |
+| hour, 24-hour | `h` + `u` | — | `hu` | error | error | error |
+| minute | `i` | number | padded | error | error | error |
+| second | `s` | number | padded | error | error | error |
+| fraction | `f` | 1 digit | 2 digits | 3 digits | 4 digits | 5–9 digits; 10+ error |
+| am/pm | `a` | **reserved (error)** | `PM` | error | error | error |
+| zone, ISO | `z` | `+05:30` | `+0530` | error | error | error |
+| zone, offset | `o` | `+05:30` | `+0530` | error | error | error |
+| zone, name | `v` | `IST` | `Asia/Kolkata` | error | error | error |
+
+Three notes on reading it. The fraction row is the only one with a free rung count: width
+equals length, 1–9. The zone rows are *representations* rather than widths, so rung 1 and
+2 are the two spellings of one representation. And `hu` appears twice because it is the
+one token whose modifier letter is part of its identity (§3).
+
+Anything the table calls **error** is the compile-time 404 of §7, and the message names the
+unit and the rungs it does have.
 
 Values below are for the **primary reference instant** of §11 —
 `2026-03-14T17:09:26.535897932+05:30`, a Saturday, day 73, Q1. Where padding matters the
@@ -277,7 +314,7 @@ count equals the output width exactly.
 | `s` | `26` | second | |
 | `ss` | `26` | second | `08` at the secondary instant |
 | `f` … `fffffffff` | `5` … `535897932` | fractional second | width = token length, 1–9 |
-| `aa` | `pm` | am/pm | `au` gives `PM`. Rung 1 is **reserved** |
+| `aa` | `PM` | am/pm | uppercase, as in 1.0. Rung 1 is **reserved** |
 
 `hhh` and `hhhh` are errors. The 24-hour clock is `hu` — two characters for two digits, so
 the width mnemonic holds. `hu` is not guessable; it is learned once (§3).
@@ -285,6 +322,10 @@ the width mnemonic holds. `hu` is not guessable; it is learned once (§3).
 Rung 1 of am/pm is reserved for a possible future narrow form (`p`). It is deliberately
 **not** defined as `pm`, because 1.0's `a` meant `pm` and defining it differently would be
 a silent migration change rather than a loud one.
+
+`aa` writes `PM`/`AM`, exactly as 1.0 did. There is no lowercase or explicit-uppercase
+variant in v1: `au` would be a no-op and `pm` is not offered. Both can be added later
+without breaking anything.
 
 The decimal point is written by the author: `hu:ii:ss.fff`. It is a literal, not part of
 the specifier.
@@ -317,15 +358,17 @@ still its rung, so `mmu` is rung 3 and `mmmu` is rung 4.
 |---|---|---|---|
 | `b` | blank-pad instead of zero-pad | numeric rungs whose value can be narrower than the rung | `ib` → `" 9"`; `db` → `" 5"` at the secondary instant |
 | `t` | ordinal — **format-only**, en-US | day, month, quarter at rung 2 | `dt` → `14th`, `mt` → `3rd`, `qt` → `1st` |
-| `u` | uppercase | name-producing rungs only | `mmu` → `MAR`, `mmmu` → `MARCH`, `wwu` → `SAT`, `wwwu` → `SATURDAY`, `au` → `PM` |
+| `u` | uppercase | name rungs whose output it changes — not `qqq` (`Q1` is already uppercase), so `qqu` is an error | `mmu` → `MAR`, `mmmu` → `MARCH`, `wwu` → `SAT`, `wwwu` → `SATURDAY` |
 | `c` | compact fraction — drop trailing zeros, never below one digit | fractional seconds | `ffc` → `12` for `.120` |
 
 **Blank-pad legality.** `b` is legal on a numeric rung whose value can be narrower than the
-rung width. That excludes `yb` (rung 2 of year truncates to exactly two digits, so padding
-can never apply), fractions and zone forms (fixed width), and name rungs (not numeric).
+rung width. That excludes `yb` and `yyyb` (year rungs 2 and 4 are always exactly 2 and 4 digits — `yyyy` zero-pads, so year 999 is `0999` — and padding can never apply), fractions and zone forms (fixed width), and name rungs (not numeric).
 
-Modifiers bind greedily, so `au` is the uppercase am/pm marker. To write a literal `u`
-after `a`, bracket it: `a[u]`.
+Modifiers bind greedily, so `mmu` is the uppercase short month. To write a literal
+letter after a field, bracket it: `mm[u]`.
+
+**Case modifiers affect writing only.** On input every name-valued token matches in any
+case (§9), so `mmm` and `mmu` read identically.
 
 **Known asymmetry:** there is no blank-padded 24-hour form. `hu` has already spent the
 modifier slot, and a token carries at most one modifier. Blank-padded hours are for column
@@ -463,13 +506,13 @@ rung (§4), it is an error — the run is *never* re-read as a combination of sh
 Without this rule, a tokenizer that backtracks to the longest *defined* prefix produces:
 
 ```
-hhh    ->  hh + h      ->  "0505"
+hhh    ->  hh + h      ->  "055"
 sss    ->  ss + s      ->  "2626"
 iii    ->  ii + i      ->  "099"
 mmmmm  ->  mmmm + m    ->  "March3"
 ```
 
-`"0505"` reads as a plausible time and would pass code review. This is not hypothetical: it
+`"055"` reads as a plausible zero-padded number and would pass code review. This is not hypothetical: it
 is the exact mechanism behind 1.0's `hhh` → `"022"`, which was `hh`→`"02"` plus `h`→`"2"`
 concatenated (REVIEW.md **I-02**).
 
@@ -499,8 +542,8 @@ offending token and **SHOULD** name the rule or the rung they wanted.
 4. **Unknown letter.** `p`. *"Unknown specifier 'p'. To emit it as text, bracket it:
    `[p]`."*
 5. **Misapplied modifier.** `mmu` is legal; `mu` is not (uppercase on a numeric rung), nor
-   is `yb` (rung 2 of year cannot be padded), nor `ddt` (ordinal at a name rung). `a` alone
-   is an error — *"am/pm is `aa`; for uppercase use `au`."*
+   are `yb` and `yyyb` (years are never blank-padded), nor `ddt` (ordinal at a name rung). `a` alone
+   is an error — *"am/pm is `aa`."* `au` is an error too: `aa` is already uppercase.
 6. **Unterminated `[`, or unmatched `]`.** *"Unclosed literal. To emit a bracket as text,
    double it: `[[` or `]]`."*
 7. **Ambiguous adjacency.** Two variable-width numeric fields with nothing between them —
@@ -563,6 +606,13 @@ different instants in different languages.
 - **No implicit whitespace flexibility.** A space in the layout matches exactly one space.
 - **Absent fields.** Fields not present in the layout default to year 1, month 1, day 1,
   `00:00:00.000000000`, UTC. Implementations MAY offer a parse-in-location variant.
+- **Names are read in any case.** Month names, weekday names, quarter names and the am/pm
+  marker match their input case-insensitively: `aa` reads `PM`, `pm` and `Pm` alike, and
+  `mmm` reads `MAR`, `Mar` and `mar` alike. Writing is unaffected — output always uses the
+  canonical form. In v1 all names are English, so this is plain ASCII case-insensitivity.
+- **A name is read by longest match** against that rung's set of names. `mmm-dd` reading
+  `March-14` matches `Mar`, then finds `c` where it expects `-`, and fails — correctly.
+
 - **Tokens are local (A6).** Each token contributes only its own field. `hh` always
   contributes a 12-clock hour; `hu` a 24-clock hour; `aa` a meridiem; `w` a weekday. None
   of them looks at the others. Whatever fields were collected are reconciled once, at
@@ -595,18 +645,49 @@ different instants in different languages.
 
 ## 10. Locale
 
-v1 defines exact **en-US** output for every name-producing specifier — month names, weekday
-names, `am`/`pm`, quarter names and ordinal suffixes — so conformance is fully testable
-without a locale database.
+**v1 is English only.** Every name-producing specifier — month names, weekday names, the
+am/pm marker, quarter names and ordinal suffixes — has exact en-US output, so conformance
+is fully testable without a locale database.
 
-The extension point is defined now so it can be filled later without a breaking change: an
-implementation MAY accept a locale alongside the layout, substituting the name tables and
-the ordinal rule. Absent a locale, en-US is used. Nothing else in the language is
-locale-dependent — digits, padding, separators and field order come from the layout, never
-from the locale.
+**Other languages are added later, and only additively.** Nothing in v1 will need to change
+to support them. The layout never changes; only the words it produces do:
 
-Delegating names to CLDR on day one would reintroduce exactly the complexity NITES exists
-to avoid; "thin ergonomic layer" and "locale engine" are different products.
+```
+dd mmmm yyyy    English  ->  14 March 2026
+dd mmmm yyyy    German   ->  14 März 2026
+```
+
+Nothing else is locale-dependent — digits, padding, separators and field order always come
+from the layout.
+
+### What a language pack will contain
+
+A language pack supplies:
+
+1. **Name lists** — full and short month names, full and short weekday names, the am/pm
+   words, quarter names.
+2. **An ordinal rule** — English writes `14th`, German `14.`, French `14e`. This is a rule,
+   not a word list.
+3. **A case-insensitive matching rule** for reading its names. v1 uses plain ASCII. Other
+   languages SHOULD use Unicode default case folding after NFC normalisation, without
+   Turkish tailoring unless the pack asks for it.
+
+Two rules bind every pack:
+
+- **Accents are never ignored.** `Marz` does not read as `März`. Ignoring accents is a
+  search feature, not a parsing one, and would silently accept wrong input.
+- **Names must stay distinct.** Within one rung, no two names may be equal once case is
+  ignored. Otherwise reading that rung is undefined. This is checkable when a pack is added.
+
+### Known needs, recorded for later
+
+Found while checking that v1 extends cleanly. None affects v1; each is additive.
+
+| Need | Example |
+|---|---|
+| Ordinals follow a rule, not a suffix list | English `14th`, German `14.`, French `14e` |
+| Short names are not always three letters | French `janv.`, `mars` — "three m's, three letters" is an English memory aid only |
+| Some languages change a month's form inside a date | Russian `март` alone, but `14 марта` — such packs need two forms per month |
 
 ---
 
@@ -644,7 +725,7 @@ All values computed, not hand-derived — see
 |---|---|---|---|
 | `yy` | `26` | `s` | `26` |
 | `yyyy` | `2026` | `ss` | `26` |
-| `q` | `1` | `aa` | `pm` |
+| `q` | `1` | `aa` | `PM` |
 | `qq` | `01` | `z` | `+05:30` |
 | `qqq` | `Q1` | `zz` | `+0530` |
 | `qqqq` | `1st quarter` | `o` | `+05:30` |
@@ -666,7 +747,7 @@ All values computed, not hand-derived — see
 | `i` | `9` | `mmmu` | `MARCH` |
 | `ii` | `09` | `wwu` | `SAT` |
 | `f` | `5` | `wwwu` | `SATURDAY` |
-| `ff` | `53` | `au` | `PM` |
+| `ff` | `53` | | |
 | `fff` | `535` | `ffffff` | `535897` |
 | `fffffffff` | `535897932` | | |
 
@@ -681,7 +762,7 @@ All values computed, not hand-derived — see
 | `qq` | `01` | `i` | `7` | `jjj` | `036` |
 | `qb` | `" 1"` | `ii` | `07` | `jjb` | `" 36"` |
 | `m` | `2` | `ib` | `" 7"` | `s` | `8` |
-| `mm` | `02` | `aa` | `am` | `ss` | `08` |
+| `mm` | `02` | `aa` | `AM` | `ss` | `08` |
 | `mb` | `" 2"` | | | `sb` | `" 8"` |
 
 ### Literals and escaping
@@ -714,8 +795,9 @@ error case in §7.
 
 ## 12. Named layouts
 
-Most code should never write a layout string. Each entry has exactly one definition,
-written in NITES itself so it is checkable — not in prose.
+Most code should never write a layout string. Each entry has exactly one definition:
+written in NITES itself so it is checkable, or marked *intrinsic* when it needs more than a
+layout can say. Nothing is defined in prose alone.
 
 | Name | Definition | Output at the primary instant |
 |---|---|---|
@@ -726,8 +808,8 @@ written in NITES itself so it is checkable — not in prose.
 | `isonano` | `yyyy-mm-dd[T]hu:ii:ss.fffffffffz` | `2026-03-14T17:09:26.535897932+05:30` |
 | `sql` | `yyyy-mm-dd hu:ii:ss` | `2026-03-14 17:09:26` |
 | `compact` | `yyyymmddhuiiss` | `20260314170926` |
-| `http` | `www, dd mmm yyyy hu:ii:ss [GMT]` | `Sat, 14 Mar 2026 11:39:26 GMT` |
-| `kitchen` | `h:ii aa` | `5:09 pm` |
+| `http` | *(intrinsic — shape `www, dd mmm yyyy hu:ii:ss [GMT]`, rendered in UTC)* | `Sat, 14 Mar 2026 11:39:26 GMT` |
+| `kitchen` | `h:ii aa` | `5:09 PM` |
 | `stamp` | `mmm db hu:ii:ss` | `Mar 14 17:09:26` |
 | `longdate` | `mmmm d, yyyy` | `March 14, 2026` |
 | `ordinaldate` | `yyyy-jjj` | `2026-073` |
@@ -736,8 +818,12 @@ written in NITES itself so it is checkable — not in prose.
 | `unix` | *(intrinsic — integer seconds)* | `1773488366` |
 | `epochmilli` | *(intrinsic — integer milliseconds)* | `1773488366535` |
 
-`http` converts to UTC before formatting, per RFC 7231 — note its output is `11:39:26`, not
-`17:09:26`. That is part of the layout's definition, not a caller responsibility.
+`http` is **intrinsic**, like `isoweekdate`, `unix` and `epochmilli`: it converts the
+instant to UTC (RFC 7231) before formatting, and no layout string can say that. The
+definition column shows only its *shape*. Note its output is `11:39:26`, not `17:09:26`.
+The registry therefore has two kinds of entry — those written in NITES and those that are
+intrinsic — and only the first kind is checkable from its definition alone. Nobody needs to
+vary `http`; it is a fixed wire format.
 
 `rfc3339` is an alias for `iso`; `datetime` for `sql`; `epoch` for `unix`. No name is
 defined twice and no name is defined in prose — the defect that made 1.0's registry
@@ -768,7 +854,7 @@ keeps migration loud rather than silent (§15).
 | `y` = last digit; `yb`, `yt`, `it`, `st`, `wt` | removed | **N-10** |
 | `w`/`ww` = week-of-year | removed; `isoweekdate` layout | **N-11** |
 | `i` = minute | unchanged, with the PHP precedent cited | **N-12** |
-| `a` = `pm`, `aa` = `PM` | `aa` = `pm`, `au` = `PM`; `a` is an error | — |
+| `a` = `pm`, `aa` = `PM` | `aa` = `PM` **unchanged**; `a` is an error | — |
 | partial matches re-read as shorter tokens | a run is never split | **I-02**, **N-04** |
 | century window unstated | pinned, non-configurable | **N-13** |
 | adjacent variable-width undefined | compile-time error | **N-14** |
@@ -792,16 +878,23 @@ keeps migration loud rather than silent (§15).
 
 Proleptic Gregorian, with astronomical year numbering: year 0 is 1 BC, year −1 is 2 BC.
 Negative years format with a leading `-` and require `yyyy`. There is no era specifier in
-v1; `e` is reserved for one.
+v1; `e` is reserved for one, since BC dates are rare and the reservation costs nothing.
+
+`yyyy` always zero-pads to four digits, so year 999 is `0999`; there is no blank-padded
+year (`yyyb` is an error).
 
 ---
 
 ## 15. Migration from 1.0
 
+Migration is supported by a **written guide for gotime users**, not a checking tool
+(DI-05). The guide walks through the four classes below; the silent class gets the most
+attention because nothing else will catch it.
+
 Four classes, and only the third needs tooling.
 
 **Unchanged.** `hh`, `www`/`wwww`, `mm`/`mmm`/`mmmm`, `dd`, `ii`, `ss`, `yy`, `yyyy`, `mb`,
-`db`, `dt`, `mt`. These were deliberately preserved — four of the five late design reversals
+`db`, `dt`, `mt`, `aa`. These were deliberately preserved — four of the five late design reversals
 were made to keep them, because a preserved spelling turns a migration hazard into a
 non-event.
 
@@ -810,12 +903,13 @@ non-event.
 week-of-year.
 
 **Changed silently** — valid in both versions with different meanings. These cannot be
-caught by the language, and are the reason a mechanical linter is needed (DI-05):
+caught by the language, so the migration guide must call them out (DI-05):
 
 | Layout | 1.0 | 2.0 |
 |---|---|---|
 | `.000`, `.999`, any digit run | fractional seconds | **literal digits** — the fraction is always zero |
-| `aa` | `PM` | `pm` — case only |
+
+That is the **only** silently-changing layout.
 
 **Behaviour fixed, spelling kept.** `z` and `o` now emit correct values where 1.0 emitted
 wrong ones, so existing layouts start producing right answers.
@@ -824,14 +918,8 @@ wrong ones, so existing layouts start producing right answers.
 
 ## 16. Open questions
 
-Tracked in [DESIGN-ISSUES.md](DESIGN-ISSUES.md). Those needing an author decision:
-
-1. **12-hour parsing with no am/pm marker** (DI-04) — assume AM, or compile error? Pressing,
-   since `hh` is the 12-hour clock and parse layouts will hit it constantly.
-2. **Is the 1.0→2.0 linter a required deliverable?** (DI-05) — the only thing that can catch
-   the silent class in §15.
-3. **Era specifier** (DI-07) — define, or keep `e` reserved?
-4. **`qqqq`** (DI-08) — `1st quarter`, which is LDML's en-US value, or `Quarter 1`, which
-   removes the overlap with `qt`?
-5. **`yyyb`** (DI-28) — legal by the blank-pad rule, but neither reference instant can
-   demonstrate it. Add a pre-1000 instant, or declare years under 1000 out of scope?
+None that need the author. Settled by default (DECISIONS.md, *Decided after the first
+draft*): era stays reserved (DI-07); `qqqq` stays `1st quarter` (DI-08, DI-13); `yyyb` is
+an error (DI-28). Remaining tracker items are implementation-side — tzdata for `vv`
+(DI-24), vectors in CI (DI-26) and retiring duplicate tables (DI-27) — see
+[DESIGN-ISSUES.md](DESIGN-ISSUES.md).
