@@ -1,6 +1,9 @@
 # NITES 2.0 — Language Design
 
-**Status:** Draft for review. Supersedes the specifier design in `contents/2.nites/`.
+**Status:** Design record, closed 2026-10-29. **The normative specification is the paper in
+`contents/`**, which was written from this file; where the two differ, `contents/` wins and
+this file should be corrected. This file is kept because it records how the design was
+arrived at, with the 1.0 findings it answers.
 **Companion documents:** [DECISIONS.md](DECISIONS.md) records why each choice was made,
 including the reversals. [DESIGN-ISSUES.md](DESIGN-ISSUES.md) tracks what is still open.
 [REVIEW.md](REVIEW.md) holds the 1.0 defects this design answers; §13 maps them.

@@ -40,10 +40,10 @@ become bold text.
 | 2 Language — claims, axioms, ladder + rung table, date/time/zone, modifiers, literals, grammar, errors, not expressible, parsing, locale, named layouts | `contents/2.nites/` | **Done** |
 | 3 Conformance — instants, vectors, changes from 1.0, migration | `contents/3.conformance/` | **Done** |
 | 4 References | `contents/4.finalization/` | **Done** |
-| Retire duplicates: delete `misc/other/*`, README → short index, banner DESIGN.md as superseded design record (DI-27, P-01, B-01) | | |
-| Version 2.0 in `misc/metadata.md` and `.env` (B-08); full build check | | |
+| Retire duplicates: delete `misc/other/*`, README → short index, banner DESIGN.md as superseded design record (DI-27, P-01, B-01) | | **Done** |
+| Version 2.0 in `misc/metadata.md` and `.env` (B-08); full build check | | **Done** — docx built; PDF needs Word (`build.ps1`) |
 
-**Next action:** retire duplicates — delete `misc/other/*`, replace README.md with a short index, banner DESIGN.md as the superseded design record; then version 2.0 in metadata/.env and a full build.
+**Next action:** fill the `Resolution:` lines in REVIEW.md for the findings the paper and design now answer; then the remaining build items (REVIEW.md B-02..B-10) and DI-26 (vectors in CI); then the gotime v3 sync and migration guide.
 
 
 ## Severity
@@ -116,7 +116,7 @@ become bold text.
 | DI-24 | `vv` parsing requires a tz database | Medium | Open |
 | DI-25 | Two reference instants are required; not yet normative | Medium | **Fixed** |
 | DI-26 | Vectors are not wired into CI | Medium | Open |
-| DI-27 | There are now five copies of the specifier tables | High | Open |
+| DI-27 | There are now five copies of the specifier tables | High | **Fixed** — one normative copy in `contents/`; DESIGN.md is a bannered design record |
 | DI-28 | `yyyb` is legal but not demonstrable by either instant | Low | **Fixed — `yyyb` is an error** |
 | DI-29 | `http`'s UTC conversion is not expressible in its definition | Medium | **Fixed — `http` is intrinsic** |
 | DI-30 | Input case-sensitivity for name-valued tokens is unspecified | High | **Fixed** — names read in any case |
@@ -574,7 +574,7 @@ table in DESIGN.md against them.
 
 ## DI-27 · There are now five copies of the specifier tables
 
-**Severity:** High · **Status:** Open · **Related:** REVIEW.md **P-01**, **B-01**
+**Severity:** High · **Status:** **Fixed** (2026-10-29) — `misc/other/*` deleted, README.md hand-written, DESIGN.md bannered as a design record; `contents/` is the one normative copy · **Related:** REVIEW.md **P-01**, **B-01**
 
 `contents/2.nites/`, `misc/other/6.formats.md`, `misc/other/nites copy.md`, `README.md`
 (generated but committed) and now DESIGN.md.
