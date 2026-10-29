@@ -43,7 +43,16 @@ become bold text.
 | Retire duplicates: delete `misc/other/*`, README → short index, banner DESIGN.md as superseded design record (DI-27, P-01, B-01) | | **Done** |
 | Version 2.0 in `misc/metadata.md` and `.env` (B-08); full build check | | **Done** — docx built; PDF needs Word (`build.ps1`) |
 
-**Next action:** fill the `Resolution:` lines in REVIEW.md for the findings the paper and design now answer; then the remaining build items (REVIEW.md B-02..B-10) and DI-26 (vectors in CI); then the gotime v3 sync and migration guide.
+**2026-10-29, later.** Terms and Security considerations sections added; REVIEW.md
+resolutions filled for 53 findings. `scripts/build.sh` runs end to end and produced the
+root `NITES_Specification_2.0.0.docx`. Still open in REVIEW.md: I-01..I-07 (gotime sync),
+P-02 and DI-26 (vectors in CI), B-02/03/06/07/10 (build toolchain), E-01 (strftime ↔ Go ↔
+LDML ↔ NITES conversion tables — a strong adoption lever for the paper).
+
+**Next action:** the author reviews the paper (every chapter was sent to him; nothing has
+been reviewed yet). Then, in order: E-01 conversion tables as a chapter 3 section; the
+measurable-intuitiveness experiment (DECISIONS.md Open #3); build items B-02..B-10 and
+DI-26/P-02; the gotime v3 sync with the migration guide (`.000` first).
 
 
 ## Severity

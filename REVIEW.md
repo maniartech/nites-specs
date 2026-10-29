@@ -1623,6 +1623,8 @@ token-stream behavior.
 
 **Decision:**
 
+**Resolution:** Decided (2026-10-29). Token-stream compilation: `Compile`/`MustCompile` with compile-time errors (contents/2.nites/04.grammar.md).
+
 ---
 
 # E — Enhancements and positioning
@@ -1658,6 +1660,8 @@ test vectors is:
 **Recommendation.** Ship the registry as the normative core and the token language as
 the extension, rather than the reverse.
 
+**Resolution:** Adopted (2026-10-29). Named layouts are normative and checked against the vectors.
+
 ---
 
 ## E-03 · Reposition as an ergonomic surface layer, not an LDML competitor
@@ -1680,6 +1684,8 @@ legible surface over the common case with a defined escape hatch to the full thi
 That is not speculation — it is the observed market. Moment, day.js and date-fns tokens
 won over `Intl.DateTimeFormat` in practice despite being strictly less capable, for
 exactly this reason.
+
+**Resolution:** Adopted (2026-10-29). Purpose chapter: NITES is deliberately smaller than LDML and does not try to out-express it.
 
 ---
 
@@ -1725,6 +1731,8 @@ judge every design decision against it.
 Applied honestly it condemns `hhh`/`hhhh`, `0`/`9`, `y` = last digit, and `ddd` =
 day-of-year — which are independently the weakest parts of the design. That convergence
 is evidence the axiom is the right one.
+
+**Resolution:** Adopted (2026-10-29). A1, pictorial isomorphism, is the first axiom and parsing is defined as shape-matching against it.
 
 ---
 
