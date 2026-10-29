@@ -37,10 +37,10 @@ if (-not (Test-Path $buildDir)) {
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 Write-Host "Updating build date in metadata..."
-$currentDateTime = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+$currentDateTime = Get-Date -Format "yyyy-MM-dd"
 $metadataFileAbs = [System.IO.Path]::GetFullPath($metadataFile)
 $metadataContent = [System.IO.File]::ReadAllText($metadataFileAbs)
-$metadataContent = $metadataContent -replace 'created:.*', "created: $currentDateTime"
+$metadataContent = $metadataContent -replace '(?m)^date:.*', "date: $currentDateTime"
 [System.IO.File]::WriteAllText($metadataFileAbs, $metadataContent, $utf8NoBom)
 
 Write-Host "Preparing combined markdown..."

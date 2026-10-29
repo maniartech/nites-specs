@@ -107,26 +107,26 @@ reproducible probe in [`review/evidence/`](review/evidence/).
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| N-01 | `z` is a fixed literal and falsifies the instant outside UTC | Critical | Open |
-| N-02 | `o` truncates sub-hour offsets (+05:30 → `+05`) | Critical | Open |
-| N-03 | No IANA zone identifier specifier | High | Open |
-| N-04 | Unrecognized tokens pass through as literals instead of erroring | High | Open |
-| N-05 | No literal quoting mechanism defined | High | Open |
-| N-06 | Repetition changes *field*, not width (`ddd`, `www`) | High | Open |
-| N-07 | `hh` defaults to 12-hour — a lossy, unrecoverable rendering | High | Open |
-| N-08 | Fractional seconds use digits `0`/`9`, violating the letter=field rule | Medium | Open |
-| N-09 | The stated design convention has more exceptions than instances | Medium | Open |
-| N-10 | Grid-filler specifiers with no use case (`y`, `yb`, `yt`, `it`, `st`, `wt`) | Medium | Open |
-| N-11 | `ww` week-of-year offered without a week-year companion | Medium | Open |
-| N-12 | `i` for minutes — keep it, but fix the "intuitive" claim | Low | Open |
-| N-13 | Two-digit year century window undefined | High | Open |
-| N-14 | Adjacent variable-width field ambiguity undefined | Medium | Open |
-| N-15 | Strict vs lenient parse validation undefined | Medium | Open |
-| N-16 | Format-only specifier list incomplete | Low | Open |
-| N-17 | Round-trip guarantee never stated | Medium | Open |
-| N-18 | Named layouts reference fields the syntax cannot express | Medium | Open |
-| N-19 | Calendar system, year range and BC years undefined | Low | Open |
-| N-20 | Ordinal suffixes are English-only | Medium | Open |
+| N-01 | `z` is a fixed literal and falsifies the instant outside UTC | Critical | **Resolved in 2.0** |
+| N-02 | `o` truncates sub-hour offsets (+05:30 → `+05`) | Critical | **Resolved in 2.0** |
+| N-03 | No IANA zone identifier specifier | High | **Resolved in 2.0** |
+| N-04 | Unrecognized tokens pass through as literals instead of erroring | High | **Resolved in 2.0** |
+| N-05 | No literal quoting mechanism defined | High | **Resolved in 2.0** |
+| N-06 | Repetition changes *field*, not width (`ddd`, `www`) | High | **Resolved in 2.0** |
+| N-07 | `hh` defaults to 12-hour — a lossy, unrecoverable rendering | High | **Resolved in 2.0** |
+| N-08 | Fractional seconds use digits `0`/`9`, violating the letter=field rule | Medium | **Resolved in 2.0** |
+| N-09 | The stated design convention has more exceptions than instances | Medium | **Resolved in 2.0** |
+| N-10 | Grid-filler specifiers with no use case (`y`, `yb`, `yt`, `it`, `st`, `wt`) | Medium | **Resolved in 2.0** |
+| N-11 | `ww` week-of-year offered without a week-year companion | Medium | **Resolved in 2.0** |
+| N-12 | `i` for minutes — keep it, but fix the "intuitive" claim | Low | **Resolved in 2.0** |
+| N-13 | Two-digit year century window undefined | High | **Resolved in 2.0** |
+| N-14 | Adjacent variable-width field ambiguity undefined | Medium | **Resolved in 2.0** |
+| N-15 | Strict vs lenient parse validation undefined | Medium | **Resolved in 2.0** |
+| N-16 | Format-only specifier list incomplete | Low | **Resolved in 2.0** |
+| N-17 | Round-trip guarantee never stated | Medium | **Resolved in 2.0** |
+| N-18 | Named layouts reference fields the syntax cannot express | Medium | **Resolved in 2.0** |
+| N-19 | Calendar system, year range and BC years undefined | Low | **Resolved in 2.0** |
+| N-20 | Ordinal suffixes are English-only | Medium | **Resolved in 2.0** |
 
 ### I — Implementation drift (gotime v2)
 
@@ -144,68 +144,68 @@ reproducible probe in [`review/evidence/`](review/evidence/).
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| D-01 | Named Layouts is an unedited draft | High | Open |
-| D-02 | No prior-art analysis — LDML/CLDR/ICU/POSIX unmentioned | High | Open |
-| D-03 | i18n raised as motivation, then abandoned | High | Open |
-| D-04 | No RFC 2119 normative language | High | Open |
-| D-05 | No formal grammar | High | Open |
-| D-06 | No canonical reference instant / conformance table | High | Open |
-| D-07 | No machine-readable test vectors | High | Open |
-| D-08 | "Backward Compatibility" goal is undefined | Medium | Open |
-| D-09 | No conformance levels | Medium | Open |
-| D-10 | No versioning or reserved extension namespace | Medium | Open |
-| D-11 | No Security Considerations section | Medium | Open |
-| D-12 | Missing front matter and terminology section | Medium | Open |
-| D-13 | Citations broken and uncited; typos; stub section | Low | Open |
-| D-14 | The JavaScript claim is factually false | High | Open |
-| D-15 | Scope uses `hh:mm:ss`, which is invalid NITES | High | Open |
-| D-16 | `hhh` described as unpadded but renders zero-padded | Medium | Open |
-| D-17 | Offset claim unsupported by the spec's own table | Medium | Open |
+| D-01 | Named Layouts is an unedited draft | High | **Resolved** |
+| D-02 | No prior-art analysis — LDML/CLDR/ICU/POSIX unmentioned | High | **Resolved** |
+| D-03 | i18n raised as motivation, then abandoned | High | **Resolved** |
+| D-04 | No RFC 2119 normative language | High | **Resolved** |
+| D-05 | No formal grammar | High | **Resolved** |
+| D-06 | No canonical reference instant / conformance table | High | **Resolved** |
+| D-07 | No machine-readable test vectors | High | **Resolved** |
+| D-08 | "Backward Compatibility" goal is undefined | Medium | **Resolved** |
+| D-09 | No conformance levels | Medium | **Resolved** |
+| D-10 | No versioning or reserved extension namespace | Medium | **Resolved** |
+| D-11 | No Security Considerations section | Medium | **Resolved** |
+| D-12 | Missing front matter and terminology section | Medium | **Resolved** |
+| D-13 | Citations broken and uncited; typos; stub section | Low | **Resolved** |
+| D-14 | The JavaScript claim is factually false | High | **Resolved** |
+| D-15 | Scope uses `hh:mm:ss`, which is invalid NITES | High | **Resolved** |
+| D-16 | `hhh` described as unpadded but renders zero-padded | Medium | **Resolved** |
+| D-17 | Offset claim unsupported by the spec's own table | Medium | **Resolved** |
 | D-18 | "Hackable" is load-bearing and never defined | Low | Answered in DESIGN.md §3 |
-| D-19 | Promotional register undercuts the technical argument | Medium | Open |
-| D-20 | Purpose and Scope substantially duplicate each other | Low | Open |
-| D-21 | `strftime`/`strptime` attribution is imprecise | Low | Open |
-| D-22 | `created:` is a build timestamp mislabelled as creation date | Low | Open |
-| D-23 | Fractional-second terminology is inconsistent | Low | Open |
+| D-19 | Promotional register undercuts the technical argument | Medium | **Resolved** |
+| D-20 | Purpose and Scope substantially duplicate each other | Low | **Resolved** |
+| D-21 | `strftime`/`strptime` attribution is imprecise | Low | **Resolved** |
+| D-22 | `created:` is a build timestamp mislabelled as creation date | Low | **Resolved** |
+| D-23 | Fractional-second terminology is inconsistent | Low | **Resolved** |
 
 ### P — Process
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| P-01 | Four tracked copies of the specifier tables, already divergent | High | Open |
+| P-01 | Four tracked copies of the specifier tables, already divergent | High | **Resolved** |
 | P-02 | No CI check binding spec to implementation | High | Open |
-| P-03 | `.env` tracked; `--toc` stray artifact | Low | Open |
+| P-03 | `.env` tracked; `--toc` stray artifact | Low | **Resolved in part** |
 
 ### B — Build and document production
 
 | ID | Finding | Severity | Status |
 |---|---|---|---|
-| B-01 | README.md is a generated artifact whose generator is disabled | High | Open |
+| B-01 | README.md is a generated artifact whose generator is disabled | High | **Resolved** |
 | B-02 | The two build scripts have diverged and produce different output | High | Open |
 | B-03 | Page breaks are silently dropped by the pipeline | Medium | Open |
-| B-04 | `add-cover-page.lua` is an unreferenced stub with placeholder text | Medium | Open |
-| B-05 | Stray `--toc` file: empty output variable swallowed the next flag | Medium | Open |
+| B-04 | `add-cover-page.lua` is an unreferenced stub with placeholder text | Medium | **Resolved** |
+| B-05 | Stray `--toc` file: empty output variable swallowed the next flag | Medium | **Resolved** |
 | B-06 | `build.sh` is not defensively written | Medium | Open |
 | B-07 | `generate-pdf.ps1` leaks a Word process on failure | Medium | Open |
-| B-08 | The version is defined twice, and the two disagree | Medium | Open |
-| B-09 | `adjust-headings.lua` removes all H3+ from the document structure | Low | Open |
+| B-08 | The version is defined twice, and the two disagree | Medium | **Resolved** |
+| B-09 | `adjust-headings.lua` removes all H3+ from the document structure | Low | **Resolved by convention** |
 | B-10 | Build scripts depend on the working directory | Low | Open |
 
 ### A — Architecture decisions
 
 | ID | Decision | Blocks | Status |
 |---|---|---|---|
-| A-01 | Token-stream compilation vs transpile-to-host-layout | N-04, N-05, N-13, N-14, N-15 | Open |
+| A-01 | Token-stream compilation vs transpile-to-host-layout | N-04, N-05, N-13, N-14, N-15 | **Decided** |
 
 ### E — Enhancements and positioning
 
 | ID | Item | Status |
 |---|---|---|
 | E-01 | Normative migration tables (strftime ↔ Go ↔ LDML ↔ NITES) | Open |
-| E-02 | Promote the named-layout registry to the normative core | Open |
-| E-03 | Reposition as an ergonomic surface layer, not an LDML competitor | Open |
+| E-02 | Promote the named-layout registry to the normative core | **Adopted** |
+| E-03 | Reposition as an ergonomic surface layer, not an LDML competitor | **Adopted** |
 | E-04 | Reframe case-insensitivity as "case is never semantic" | Revised — see entry |
-| E-05 | Name pictorial isomorphism as the organizing axiom | Open |
+| E-05 | Name pictorial isomorphism as the organizing axiom | **Adopted** |
 
 ---
 
@@ -250,7 +250,7 @@ rejected, because the failure is silent and depends on deployment environment.
 **Cost.** Breaking only for deployments that are already UTC-only, where behavior is
 unchanged. Everyone else is currently getting wrong output.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `z` emits `Z` only when the offset is zero; `o` never does (contents/2.nites/02.specifiers.md, Zone).
 
 ---
 
@@ -282,7 +282,7 @@ affected populations are large.
 
 **Cost.** Low. `o` is rarely the right choice today even where it works.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Hours-only offsets removed; `o`/`oo` always carry minutes.
 
 ---
 
@@ -303,7 +303,7 @@ format-only (not parseable) for the same reason ordinals are.
 
 **Cost.** Additive; no break.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `vv` is the IANA identifier and the only round-trippable zone form.
 
 ---
 
@@ -336,7 +336,7 @@ would not have prevented any of the drift documented in this review.
 **Cost.** Near zero once N-05 gives literals a quoting mechanism. Until then, formats
 containing literal text would start failing, so N-05 should land first or together.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Unknown letters are compile-time errors (A4; contents/2.nites/04.grammar.md).
 
 ---
 
@@ -373,7 +373,7 @@ human-readable formats).
 **Cost.** Additive if the apostrophe is currently always literal — verify against
 existing format corpora before adopting.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Bracketed literals with `[[`/`]]` escapes (contents/2.nites/03.literals.md).
 
 ---
 
@@ -402,7 +402,7 @@ memorability prevents bugs, and a rule with exceptions is not memorable.
 **Cost.** Breaking for `ddd`. `www`/`wwww` can be retained as deprecated aliases while
 `w`/`ww` are reassigned. Batch with N-07..N-11.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). One letter per unit (A3): weekday is `w`, day-of-year is `j`, `ddd` is an error.
 
 ---
 
@@ -431,7 +431,7 @@ explicit `hh12` / `hh24`. Worse ergonomics, same safety.
 
 **Cost.** Genuinely breaking. Batch with N-06, N-08..N-11 behind one version bump.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `hh` stays 12-hour for migration; `hu` is the 24-hour clock; `hh:ii` rejects 13–23 on input so the lossy case cannot pass silently.
 
 ---
 
@@ -460,7 +460,7 @@ pad/trim *semantics* are worth keeping. Do not drop them along with the notation
 **Cost.** Breaking; mitigate by accepting `0`/`9` as deprecated aliases for one major
 version.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Fractions are `f` repeated, with the `c` modifier; every digit is literal.
 
 ---
 
@@ -495,7 +495,7 @@ explicit suffix rather than overloading repetition.
 
 **Cost.** Editorial once N-06..N-08 are settled. Sequence it after them.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). One ladder with three labelled exceptions (contents/2.nites/01.axioms.md).
 
 ---
 
@@ -518,7 +518,7 @@ filed. The market has already voted.
 
 **Cost.** Effectively zero — they do not work today (see **I-03**).
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `y`, `yb`, `yt`, `it`, `st`, `wt` removed; each is a loud error naming the rule.
 
 ---
 
@@ -543,7 +543,7 @@ is strictly safer.
 
 **Cost.** Additive if `ww` stays; a small deletion otherwise.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Week-of-year removed; only the `isoweekdate` named layout, which carries its week-year (A5).
 
 ---
 
@@ -566,7 +566,7 @@ so plainly is more credible than defending it as natural. See **E-04**.
 
 **Cost.** Editorial only.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `i` kept; the claim is restated as hackable-from-one-example, not guessable (contents/2.nites/00.claims.md).
 
 ---
 
@@ -587,7 +587,7 @@ configurable — a configurable window reintroduces the divergence.
 
 **Cost.** None. It documents what already happens.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Century window pinned to 00–68 / 69–99 and MUST NOT be configurable.
 
 ---
 
@@ -604,7 +604,7 @@ early names the real problem instead of reporting a misleading range error.
 
 **Cost.** One new compile-time check.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Adjacent variable-width fields are a compile-time error (error 7).
 
 ---
 
@@ -620,7 +620,7 @@ a lenient mode is ever wanted it must be opt-in and separately named.
 
 **Cost.** None. It documents what already happens.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Strict only; leap seconds rejected; no lenient mode.
 
 ---
 
@@ -634,7 +634,7 @@ though they are equally unparseable. `zz` is also unparseable in practice (see N
 **Recommendation.** Add a normative table of format-only specifiers. Assuming N-10, the
 surviving list is `mt`, `dt`, `zz`.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). `t`-modified tokens and `v` are format-only; using them in a parsing layout is error 8.
 
 ---
 
@@ -653,7 +653,7 @@ and gives the test vectors (D-07) their primary assertion.
 **Cost.** Editorial, but it requires N-01 and N-02 to be fixed first — otherwise the
 spec would state a guarantee it violates.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Round trip is a normative guarantee; `yy` is conditionally round-trippable (contents/2.nites/05.parsing.md).
 
 ---
 
@@ -669,7 +669,7 @@ quarter specifier, no era specifier, and only a microsecond family.
 out of N-08's `f` family) or remove the layouts. Every named layout must be expressible
 as a NITES string — see **D-01** and **E-02**.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Every named layout is a valid NITES string or marked intrinsic (contents/2.nites/07.named-layouts.md).
 
 ---
 
@@ -683,7 +683,7 @@ years, and eras are undefined.
 **Recommendation.** State proleptic Gregorian explicitly. Define the supported year
 range and the behavior for years outside it. This matters for any date before 1582.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). Proleptic Gregorian, astronomical numbering; `e` reserved for an era specifier.
 
 ---
 
@@ -698,7 +698,7 @@ AM/PM. The Background section raises internationalization as a motivating proble
 contract or is explicitly an en-US layout language, and apply that decision uniformly to
 all name-valued specifiers.
 
-**Resolution:**
+**Resolution:** Resolved in 2.0 (2026-10-29). en-US in v1; language packs carry an ordinal rule, not a suffix list (contents/2.nites/06.locale.md).
 
 ---
 
@@ -858,7 +858,7 @@ expected output against the reference instant (**D-06**). Delete everything else
 **E-02** — this section is the most valuable part of the proposal and currently the
 least finished.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Named layouts have one definition each, checked against the vectors.
 
 ---
 
@@ -878,7 +878,7 @@ what NITES does differently and why. A universality claim that ignores the incum
 standard will not survive review by the audience it needs. See **E-03** for the
 positioning that makes this section easy to write.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Background chapter compares the four notation families; references chapter cites LDML, strftime, Go, Java, .NET, Moment.
 
 ---
 
@@ -903,7 +903,7 @@ complexity NITES is reacting against; "thin ergonomic layer" and "locale engine"
 different products. Being explicit that NITES is an en-US layout language is honest and
 does not block (a) later. Whichever is chosen, apply it to **N-20** as well.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Locale chapter defines what a language pack contains and the rules that bind it.
 
 ---
 
@@ -918,7 +918,7 @@ which is a direct cause of the fourteen unimplemented specifiers in **I-03**.
 **Recommendation.** Adopt RFC 2119/8174 keywords and add the standard boilerplate
 paragraph. Then audit every table row and assign one.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). RFC 2119 keywords adopted (purpose chapter) and used throughout.
 
 ---
 
@@ -935,7 +935,7 @@ gotime's docs already promise "formal grammar definitions" in the forthcoming pa
 **Recommendation.** Add an EBNF grammar for the token language, including the
 longest-match rule and the quoting syntax from **N-05**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). EBNF grammar in contents/2.nites/04.grammar.md.
 
 ---
 
@@ -955,7 +955,7 @@ It is a poor *authoring* interface, which is what NITES rightly criticizes, but 
 excellent *testing* one. Saying so explicitly strengthens the paper rather than
 weakening it.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Two normative reference instants with full tables (contents/3.conformance/00.conformance.md).
 
 ---
 
@@ -969,7 +969,7 @@ mechanical rather than a matter of discipline.
 **Recommendation.** Ship the D-06 table as JSON alongside the spec: layout, expected
 output, and a round-trip flag (see **N-17**). Version it with the spec.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). conformance/vectors.json, produced by conformance/generate.go.
 
 ---
 
@@ -986,7 +986,7 @@ strftime, Go layouts, LDML and NITES. That is a genuine and valuable feature, an
 the single strongest adoption lever available — it lets someone port an existing format
 string without learning the system first. See **E-01**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Scope states the relationship to 1.0; migration chapter defines the four classes of change.
 
 ---
 
@@ -999,7 +999,7 @@ string without learning the system first. See **E-01**.
 honestly be "Core, partial" — and a level system makes that a normal published status
 rather than an embarrassing discrepancy.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Conformance levels section: `vv` on input is the one optional feature, and an implementation without it must reject such layouts at compile time.
 
 ---
 
@@ -1011,7 +1011,7 @@ rather than an embarrassing discrepancy.
 namespace for vendor extensions. Every letter not reserved now is a letter a future
 version cannot use without breaking someone's extension. Cheap now, impossible later.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Unused letters are reserved; version 2.0 in front matter.
 
 ---
 
@@ -1028,7 +1028,7 @@ section is needed. Other items worth a paragraph each:
 - Two-digit year windows in expiry-checking code (**N-13**).
 - Silent-passthrough of unrecognized tokens as a correctness hazard (**N-04**).
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Security considerations section in the parsing chapter.
 
 ---
 
@@ -1044,7 +1044,7 @@ Terminology section. The document currently uses "format", "specifier", "layout"
 complete format string), *field* (the temporal quantity), *named layout* (a registry
 entry) — and use them consistently throughout.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Front matter carries title, subtitle, version, author, date; a Terms section is in the purpose chapter.
 
 ---
 
@@ -1060,7 +1060,7 @@ entry) — and use them consistently throughout.
   layouts).
 - Dangling empty bullets at the end of the conventions and Date-layout lists.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). References chapter rewritten with working links; stub section removed.
 
 ---
 
@@ -1088,7 +1088,7 @@ formatting via `Intl.DateTimeFormat`. That is precisely why `moment`, `day.js` a
 `date-fns` exist, and it supports the paper's thesis far better than the false version
 does. See **E-03**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Claim removed from the abstract and background.
 
 ---
 
@@ -1113,7 +1113,7 @@ asserted.
 throughout the document — the Named Layouts section has the same defect at scale
 (**D-01**).
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Scope rewritten; every example in the paper is a valid 2.0 layout.
 
 ---
 
@@ -1134,7 +1134,7 @@ table claims otherwise.
 needed at all, and if so give it a form under the N-06 invariant. Resolve together with
 **N-07** and **I-02**, which are all about the same specifier.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). `hhh` no longer exists; `hu` is defined with its exact output.
 
 ---
 
@@ -1152,7 +1152,7 @@ are explicitly described as *"with leading zero"*.
 **Recommendation.** Delete the claim, or add the forms. Deleting is correct — a
 zero-suppressed offset is not a real-world format.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Claim removed; offsets have exactly two spellings, `+05:30` and `+0530`.
 
 ---
 
@@ -1204,7 +1204,7 @@ promises content the document does not contain.
 falsifiable version — see **E-04**, which is a much stronger pitch than "revolutionary"
 precisely because it can be checked.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Paper rewritten in a plain technical register; every claim is defined and testable.
 
 ---
 
@@ -1219,7 +1219,7 @@ Consistency/Simplicity and Interoperability appear in both, in nearly the same w
 this exists*; Scope = *what is in and, importantly, what is out*. Scope currently states
 no exclusions at all, which is the more serious omission — see **D-03**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Purpose (goals, terms, audience) and Scope (in/out, relationship to 1.0) no longer overlap.
 
 ---
 
@@ -1235,7 +1235,7 @@ Python's are methods on `datetime`, not the C functions.
 **Recommendation.** State it precisely. A specification is judged partly on whether it
 describes the prior art accurately — see **D-02**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Background attributes `strftime`/`strptime` to C and names the languages that inherited them.
 
 ---
 
@@ -1257,7 +1257,7 @@ git diff each time — which is why `misc/metadata.md` shows as modified in a cl
 Better still, do not write build timestamps into a tracked file at all — inject them at
 pandoc invocation time so the working tree stays clean.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Front-matter key is now `date`, set by the build to the build date.
 
 ---
 
@@ -1272,7 +1272,7 @@ the underlying implementation is nanosecond-precision.
 **Recommendation.** Use *fractional seconds* as the field name throughout, with digit
 count determining precision. Falls out naturally from **N-08**.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). The paper says "fractional second" throughout.
 
 # P — Process
 
@@ -1297,7 +1297,7 @@ week specifiers inside the date table, which `contents/` has since split out.
 source of truth; if the drafts have historical value, they are already in git history.
 Resolve `README.md` under **B-01** at the same time.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). `misc/other/*` deleted; README.md hand-written; DESIGN.md bannered as a design record. `contents/` is the one normative copy.
 
 ---
 
@@ -1327,7 +1327,7 @@ later.
 `--toc` is a stray binary in the working tree: a pandoc flag consumed as an output
 filename. It is gitignored, so untracked; delete it.
 
-**Resolution:**
+**Resolution:** Resolved in part (2026-10-29). Stray `--toc` file deleted. `.env` stays tracked deliberately: it holds build configuration, not secrets.
 
 ---
 
@@ -1371,7 +1371,7 @@ repo.
 "generated — do not edit" banner, or stop committing it and make the front page a short
 hand-written index that links into `contents/`. The second is cleaner.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). README.md is hand-written; both build scripts no longer touch it.
 
 ---
 
@@ -1444,7 +1444,7 @@ it.
 **Recommendation.** Delete it, or finish it and drive it from `misc/metadata.md` so
 there is one source of title, author and date.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). `add-cover-page.lua` deleted.
 
 ---
 
@@ -1468,7 +1468,7 @@ plausible-looking document at a nonsense path and reported success.
 **Recommendation.** Add `set -euo pipefail` (see **B-06**) so an unset variable aborts
 the build, and quote every expansion — `-o "$output_doc"`. Then delete the stray file.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Stray `--toc` file deleted; `build.sh` run on 2026-10-29 produced `build/NITES_Specification_2.0.0.tex` and `.docx` with no stray output.
 
 ---
 
@@ -1538,7 +1538,7 @@ inside that file says `1.0`.
 it into the metadata block, rather than maintaining both. Fold into **D-10**, which needs
 a version policy anyway.
 
-**Resolution:**
+**Resolution:** Resolved (2026-10-29). Version is 2.0 in `misc/metadata.md` and 2.0.0 in `.env`; the former is the display form of the latter.
 
 ---
 
@@ -1562,7 +1562,7 @@ an undocumented assumption worth a comment at minimum.
 achieve it with the reference document's heading styles and keep the real heading
 elements.
 
-**Resolution:**
+**Resolution:** Resolved by convention (2026-10-29). The paper uses only `#` and `##`, so the filter never fires; it is kept for safety.
 
 ---
 
