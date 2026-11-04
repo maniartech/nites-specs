@@ -1,0 +1,564 @@
+# NITES 2.0 paper — Review findings and recommendations
+
+Independent review of the 2.0 paper in `contents/`, done 2026-11-04 by two reviewers who had
+not seen the design discussion: one reading as a library author (*could two implementers
+build the same thing from this?*), one as a technical editor (*is it accurate, well argued
+and publishable?*). Every Blocker and High finding was then verified against the files by
+hand; the values of the reference instants were recomputed independently and are correct.
+
+Distinct from [REVIEW.md](REVIEW.md) (the 1.0 audit) and [DESIGN-ISSUES.md](DESIGN-ISSUES.md)
+(design-phase issues). IDs are stable (`R-nn`). Do not renumber. File references are
+relative to `contents/` unless they name another folder.
+
+**Verdict of both reviewers, which I share:** not publishable yet. The core idea is sound and
+clearly argued in places: case-insensitive picture layouts, runs that are never split, loud
+compile errors, a named registry. But the paper currently (1) contains wrong worked examples,
+one of them inside the "computed" conformance vectors; (2) overclaims that only one layout
+changes meaning silently from 1.0; (3) makes a headline promise, *never wrong output*, that
+the most common pasted pattern in the world (`yyyy-MM-dd HH:mm:ss`) breaks without an error;
+and (4) leaves parsing, the adjacency rule, case folding, named-layout selection and error
+identity too loose for two implementers to agree.
+
+---
+
+## ▶ RESUME HERE
+
+**State (2026-11-04):** 78 findings recorded with a recommended fix each. Nothing is fixed
+yet. Group B needs the author's decision on each item; A is mechanical; C–H follow.
+
+**Next action:** take the author through group B one item at a time, in the order listed,
+starting with R-10. Then fix A (generator first, regenerate the vectors, re-run the paper
+check), then C, D, E, F, G, H. One commit per decision or per group. `contents/` is
+normative; DESIGN.md may lag.
+
+**Severity:** Blocker = two implementers diverge or cannot implement · High = would embarrass
+the paper or mislead a reader · Medium = a gap a careful implementer must guess at, or a
+weakened argument · Low = polish.
+
+**Status:** Open · Decided · Fixed · Deferred
+
+---
+
+## Recommended order of work, and why
+
+1. **B first, because every other fix depends on it.** R-10 (the `hh:mm` hole) decides
+   whether the compile-time checker gains a cross-token rule, which changes the grammar
+   chapter, the error list, the axioms text and the vectors. R-12 to R-16 decide what the
+   parser is; group C cannot be written until they are settled.
+2. **A second, because it is cheap and it stops the paper lying.** Fix the generator, add a
+   second oracle (R-73) so a wrong expectation cannot pass again, regenerate, re-check.
+3. **C third: write the parse semantics properly.** This is the largest single piece of
+   work and the one that makes independent implementations possible. It is best written as
+   one chapter, *Parsing*, with a normative sub-section per token family.
+4. **D and E together**, because both are about what the paper claims. Most are one-line
+   corrections; the two High items (R-43, R-44) are a paragraph each.
+5. **F, G, H last.** The worked example, quick reference and porting table (R-61) should be
+   written after the semantics are final, or they will need rewriting.
+
+**The three changes that most raise the paper's standing** (both reviewers, independently):
+close or own the `hh:mm` hole and ship a porting table (R-10, R-61); fix every wrong fact and
+example and cross-check the vectors with a second implementation (A, R-73); make the three
+claims honestly testable or call two of them design goals (R-20, R-43).
+
+---
+
+## A. Wrong examples and vectors — mechanical fixes
+
+**R-01 · Blocker.** `conformance/generate.go:159`; `2.nites/03.literals.md:18`;
+`3.conformance/00.conformance.md:75`.
+*Problem.* `hh[h] ii[m]` is given as `17h 09m`. `hh` is the 12-hour clock, so the correct
+output is `05h 09m`. The generator builds the expectation with `t.Hour()` (24-hour).
+*Why it matters.* An implementation that is correct by the rung table fails this vector; one
+that passes it is wrong. It is also proof that "computed" vectors can be hand-written wrongly
+(R-44, R-73).
+*Fix.* Use the 12-hour value in the generator; regenerate; re-run the paper-vs-vectors check.
+Then add the second oracle (R-73) so this class of error is caught mechanically.
+
+**R-02 · High.** `2.nites/03.literals.md:17`.
+*Problem.* `www, dd mmm yyyy hu:ii:ss [GMT]` is shown giving `… 11:39:26 GMT`. A plain
+layout renders in the instant's own zone, so it gives `17:09:26 GMT`: a false GMT label.
+*Why it matters.* This is exactly the mistake `http` exists to prevent, and the paper says so
+three chapters later. A reader will copy this example.
+*Fix.* Show `17:09:26 GMT` and add one sentence: *the label is a literal; nothing converts the
+instant. For a real HTTP date use the `http` named layout.* That turns a wrong example into
+the warning the reader needs.
+
+**R-03 · Blocker.** `conformance/generate.go:142`; `vectors.json` `named_layouts.http`.
+*Problem.* `http` is emitted with a plain `definition` and no `intrinsic` flag. A harness that
+compiles the definition at the primary instant gets `17:09:26`, not the expected `11:39:26`.
+*Fix.* Add `"intrinsic": true` to `http`, `isoweekdate`, `unix`, `epochmilli`; rename their
+`definition` key to `shape` (or omit it). Document the vector schema in the generator header.
+
+**R-04 · Blocker.** `conformance/generate.go:84–128`; `vectors.json` `format_only` flags.
+*Problem.* `q`, `qq`, `qqq`, `qqqq`, `w`, `ww`, `www`, `wwww`, `wb`, `wwu`, `wwwu` are flagged
+format-only; the paper says only `t`-tokens and `v` are. `qb` is not flagged but `wb` is.
+*Fix.* Decide R-12, then make the flags match the paper exactly and add a test in the
+generator that asserts the format-only set equals the paper's list.
+
+**R-05 · Medium.** `2.nites/04.grammar.md:57`.
+*Problem.* The `md` ambiguity example `712` is not ambiguous: 71 is not a month.
+*Fix.* Use `111` (1 Nov or 11 Jan). The example should be one a reader cannot argue with.
+
+**R-06 · High.** `2.nites/03.literals.md:55`.
+*Problem.* "NITES sits in the Moment family" is false. In Moment and day.js `mm` is the minute,
+`DD` the day, `dddd` the weekday and `w` the week of year. Only the `[...]` escape is shared.
+*Fix.* Keep only the bracket-escape precedent: *Moment.js and day.js use `[...]` for literal
+text.* Delete the family claim.
+
+**R-07 · Low.** `2.nites/03.literals.md:10`. "Seven escapes to write one word" names no word.
+*Fix.* Give the word (`\W\e\e\k\d\a\y`) or cut the sentence.
+
+**R-08 · Low.** `2.nites/03.literals.md:24`. `20yy` hard-codes the century, which the paper
+elsewhere refuses to do.
+*Fix.* Use a harmless digit literal, e.g. `yyyy-mm-dd 00:00` or `[Q]q 2026`.
+
+**R-09 · Medium.** `conformance/generate.go:6,231`; `vectors.json` `spec`.
+*Problem.* The run instruction (`go run ./conformance` from the root) fails because `go.mod`
+is in `conformance/`; `os.WriteFile` writes relative to the current directory and its error is
+ignored; the spec string is still `NITES 2.0-draft`.
+*Fix.* Instruction: `cd conformance && go run .`; write next to the source file using the
+executable's directory or a flag; check the error; set the spec string to `NITES 2.0`.
+
+---
+
+## B. Design decisions — need the author
+
+Taken in this order; each later item is easier once the earlier one is settled.
+
+**R-10 · High · the `hh:mm` hole.** `1.intro/00.intro.md:5`; `2.nites/00.claims.md:15–19`;
+`2.nites/01.axioms.md:22`.
+*Problem.* Paste Java's canonical `yyyy-MM-dd HH:mm:ss`, or Excel's `yyyy-mm-dd hh:mm:ss`.
+Both fold to `yyyy-mm-dd hh:mm:ss`, which compiles and produces `2026-03-14 05:03:26`: the
+12-hour hour, then the *month* where the minute belongs, with no error.
+*Why it matters.* The paper's headline promise is "never wrong output", and the single most
+common date pattern in existence breaks it. The MM/mm bug class is not removed; it is moved
+to the moment someone pastes an existing pattern, which is what every new user does first.
+*Options.*
+(a) **Compile-time rule.** Reject `mm` when it immediately follows an hour token and one
+separator (`hh:mm`, `hu:mm`, `h.mm`), with the message *"`mm` after an hour is almost always
+a minute; the minute is `ii`. If you meant the month, write `hh:[]mm`."* Reject `hh` in a
+layout that also has `ii` but no `aa`? No: `hh:ii` without a marker is a legitimate 12-hour
+display and is defined (05.parsing.md). Keep the rule to the `mm` case. A6 already permits
+whole-layout *compile-time* checks, so no axiom changes.
+(b) **Own it.** State plainly that pasted LDML and Excel patterns are silently wrong, and
+ship a porting table (R-61).
+(c) Both.
+*Recommendation: (c).* The rule costs one compile check and catches the one pattern that
+matters; it does not forbid `hh:mm` forever, since `hh:[]mm` still expresses it. The porting
+table is needed regardless, because `HH` → `hu` cannot be caught by any rule. A4's spirit,
+*silence is forbidden*, argues for the rule: the language already rejects `hhh` because it is
+"the likeliest typo"; `hh:mm` is likelier still.
+
+**R-11 · High · "only one silent change" is false.** `3.conformance/02.migration.md:11,21`;
+`3.conformance/01.changes.md:13,22`.
+*Problem.* By the paper's own definition (*valid in both versions with different meanings*)
+there are at least three more: 1.0 `w`/`ww` (week of year) still compile in 2.0 as the
+weekday number (`11` → `06`); 1.0 `o` (`+05`) now gives `+05:30`; `z` changes from a literal
+`Z` to the real offset. The migration chapter files `w`/`ww` under "changed loudly", but a
+compiler cannot know the author's intent, so it does not fail.
+*Recommendation.* Rewrite the migration classes honestly. "Changed silently" lists `.000`,
+`w`/`ww`, `o`, `z`, each with its 1.0 and 2.0 output at the primary instant. Keep "behaviour
+fixed, spelling kept" as a sub-heading of it for `o` and `z`, because the new output is the
+correct one, but say that downstream consumers will see different text. For gotime v3,
+recommend a one-release *deprecation warning* on `w`/`ww` (not an error: the tokens are
+valid 2.0), which is the only practical way to make that change loud. Do not change the
+2.0 language for this; the preserved-spelling policy was the right call, and this is its
+known cost.
+
+**R-12 · Blocker · which tokens parse.** `2.nites/05.parsing.md:41`; vectors flags.
+*Problem.* The paper says `q` and the `w` family parse as *derived* fields (validated, cannot
+determine the date); the vectors say they are format-only. The same line also lists "the name
+rungs of `m`" as derived, which is wrong: `dd mmm yyyy` must fix the month, or `http`,
+`stamp` and `longdate` cannot parse.
+*Recommendation.* Derived and parseable: `q`, `qq`, `qqq`, `qqqq`, `w`, `ww`, `www`, `wwww`
+and their modifiers, plus a meridiem alongside `hu`. On input they are matched and then
+checked against the resolved date; a mismatch is a parse error. Remove the `m` name rungs
+from the list; they are ordinary determining fields. Reasoning: a layout with a weekday
+in it is common (`http`, every email date) and parsing it must work; treating the weekday as
+a check rather than a determinant is what every mature library does.
+
+**R-13 · Blocker · `Compile` has no parse mode.** `2.nites/04.grammar.md:58,67`;
+`1.intro/01.purpose.md:28`.
+*Problem.* Error 8 ("format-only specifier in a parsing layout") and the `vv` conformance
+level need the compiler to know whether a layout will parse. `Compile("dd mmmm yyyy dt")`:
+reject it (makes `t` unusable for formatting) or accept and fail later at `Parse`
+(contradicts "every error is raised at compile").
+*Recommendation.* `Compile` accepts every well-formed layout. A compiled layout carries a
+flag *parseable*. Calling `Parse` on a non-parseable layout returns a defined error naming
+the offending token; this is the one error the paper documents as raised after compile, and
+the purpose chapter's sentence is amended to say "every error about the layout's *shape* is
+raised at compile; whether it can parse is reported at the first parse". Reasoning: a mode
+parameter doubles the API surface for a case that is rare, and a layout compiled once is
+routinely used both ways.
+
+**R-14 · Blocker · named-layout selection.** `2.nites/07.named-layouts.md`;
+`1.intro/01.purpose.md:27`.
+*Problem.* Every name is also a lexically possible layout: `iso` is `i`+`s`+`o`, giving
+`926+05:30`; `sql` and `unix` contain unknown letters. Nothing says whether `Compile("iso")`
+means the registry entry, whether names are case-insensitive, or how aliases resolve.
+*Recommendation.* A separate entry point, stated abstractly: *implementations MUST expose
+named layouts through a lookup distinct from compiling a layout string* (in Go, `Named("iso")`
+or a typed constant). Names are matched case-insensitively (A2 applies to them too); aliases
+resolve at lookup; an unknown name is an error naming the nearest registry entries. Reasoning:
+a sigil such as `@iso` inside layout strings would make `@` the first special non-letter
+character and break "every non-letter is literal"; a separate lookup keeps the layout
+language untouched.
+
+**R-15 · High · `rfc3339` alias.** `2.nites/07.named-layouts.md:26`.
+*Problem.* `rfc3339` as an alias of `iso` rejects valid RFC 3339 input: optional fractional
+seconds, lowercase `t` and `z` (RFC 3339 §5.6 note), second 60.
+*Recommendation.* Make `rfc3339` intrinsic: on output identical to `iso`; on input it accepts
+the RFC 3339 grammar (any fraction length, `t`/`T`, `z`/`Z`, offset forms). Drop the alias.
+Reasoning: an alias that is wrong on input is worse than no alias, and RFC 3339 is the one
+wire format every service parses; the paper's "no optional sections" rule is about *layouts*
+and intrinsics are explicitly outside it.
+
+**R-16 · Blocker · adjacency and greedy parsing.** `2.nites/04.grammar.md:57`;
+`2.nites/05.parsing.md:53,62`; `2.nites/03.literals.md:63`.
+*Problem.* The rule bans only two *variable-width* fields side by side, so `dmm` compiles.
+`dmm` formats 2026-03-01 as `103`; a greedy one-pass parser (the paper forbids backtracking)
+reads `d` = 10, then `mm` sees one digit and fails, breaking the MUST round trip. The
+variable-width set is never enumerated (`q`, `w`, `ffc`, `z`, negative `yyyy`, `vv`), and it
+is unclear whether `[]` counts as "something between" (`m[]d`).
+*Recommendation.* Replace the rule with one that is checkable per token pair: *a field that
+consumes digits on input MUST NOT be immediately followed by another token that consumes
+digits unless the first is fixed-width.* Fixed-width digit tokens: `yy`, `yyyy`, `qq`, `mm`,
+`dd`, `ww`, `jjj`, `hh`, `hu`, `ii`, `ss`, `f`×n, `zz`, `oo`. Variable-width: every rung-1
+numeric token, `b`-modified tokens, `ffc`, `z`, `o`. `[]` does not separate (it emits
+nothing, so the output is still adjacent). `vv` is not a digit token but may contain `+`/`-`,
+so `vv` followed by `z`/`o` is also rejected. Reasoning: the rule must guarantee that greedy
+one-pass parsing round-trips, so it must be stated in terms of what the parser sees.
+
+**R-17 · High · `hu` and the missing unpadded 24-hour form.** `2.nites/02.specifiers.md:38,83,125`;
+`2.nites/01.axioms.md:46`.
+*Problem.* `u` means uppercase everywhere except after `h`, where it selects the 24-hour
+clock: a fourth, unlisted exception to A3, with no mnemonic given. And there is no unpadded
+24-hour form, so `H:mm` (`6:07`) cannot be written; this is not listed among the known
+asymmetries.
+*Recommendation.* Keep `hu` (the decision record is clear on why) but be honest: list it as
+exception 4 in the axioms chapter with its mnemonic (*`u` = universal time-of-day, the
+24-hour clock*), and add the missing unpadded form to the known-asymmetries paragraph with
+the workaround (`hub` is not available either; use `hu`). If the author wants the gap closed,
+the only letter-preserving option is a modifier on `h` at rung 1, which conflicts with
+"a modifier replaces the last letter" at rung 1; the asymmetry is the cheaper choice.
+
+**R-18 · Medium · `kitchen`.** `2.nites/07.named-layouts.md:15`.
+*Problem.* The name is borrowed from Go, but Go's `Kitchen` is `3:04PM` with no space; the
+NITES entry gives `5:09 PM`.
+*Recommendation.* Match Go (`h:iiaa` → `5:09PM`). Reasoning: a borrowed name should mean the
+borrowed thing; the Go implementation is the reference one, and its users will expect the Go
+output.
+
+**R-19 · Medium · which migration text is normative.** `1.intro/02.scope.md:29`;
+`3.conformance/02.migration.md:3`.
+*Recommendation.* The migration chapter is normative for the *language* (what changed and
+how); the gotime guide is product documentation for *users of that library*. Say exactly that
+in both places and drop "a separate guide accompanies" from Scope.
+
+**R-20 · High · "testable" claims with no test.** `2.nites/00.claims.md:3,5`;
+`1.intro/00.intro.md:5`.
+*Problem.* Natural and intuitive are called testable; the conformance suite tests
+implementations, not people. No protocol, metric or study exists.
+*Recommendation.* Run the study (DECISIONS.md Open #3) and report it: N developers, M target
+formats, first-guess success rate for NITES vs strftime, Go and LDML, with and without one
+worked example shown first (the second condition is the hackability test). Until the study
+exists, recast *natural* and *intuitive* as design goals with stated predictions, and keep
+"testable" for hackability and for the conformance suite. Reasoning: a paper that promises a
+test it never runs invites the obvious objection; a paper that reports even a small study
+closes it.
+
+---
+
+## C. Parse semantics — undefined behaviour
+
+All Blocker unless marked. The recommended fix for the whole group is one normative
+sub-section per token family in the parsing chapter, each stating: characters accepted,
+minimum and maximum width, leading zeros and sign, case, and the error when it fails. The
+individual recommendations below are the content of those sub-sections.
+
+**R-21.** `01.axioms.md:22`; `04.grammar.md:5`. "Fold to lower case before tokenizing"
+contradicts the examples, where `[T]` gives `T`. *Fix.* Folding applies to specifier letters
+only. Bracketed text and bare literals, ASCII or not, keep their case on output and are
+matched exactly on input (see R-35).
+
+**R-22.** `04.grammar.md:5`. Folding is not stated as ASCII-only; Unicode lowercasing turns
+`İ` into a minute specifier and `K` (Kelvin sign) into an unknown letter. *Fix.* State:
+*only ASCII `A–Z` fold to `a–z`; every other code point is a literal and is never folded.*
+
+**R-23.** Digits consumed per numeric token on input. *Fix.* Rung 1 accepts 1 to the unit's
+maximum width (`d` 1–2, `j` 1–3, `yyyy` is rung 4 and exact) with leading zeros allowed;
+rung 2 and above accept exactly the rung width. So `d` accepts `05` and `dd` rejects `5`.
+Reasoning: rung 1 means "as written", and humans write `05`; rung 2 means "exactly two",
+which is what makes `yyyymmdd` parseable.
+
+**R-24.** Zone input. *Fix.* `z` accepts `Z`, `z`, `±hh:mm`; `zz` accepts `Z`, `z`, `±hhmm`;
+`o`/`oo` accept only the numeric forms and reject `Z`; `-00:00` is accepted as UTC; hours
+0–23, minutes 0–59 (reject `+25:00`, `+05:61`). Reasoning: `z` is the ISO designator and
+ISO permits `Z`; `o` was defined as "never emits `Z`" so it should never read it.
+
+**R-25.** `vv` input. *Fix.* `vv` consumes the longest run of `[A-Za-z0-9/_+-]` that is a
+known identifier in the implementation's database, matched case-insensitively; unknown
+identifiers are a parse error. If `z`/`o` appears in the same layout, the offset MUST agree
+with the zone at that instant, else a parse error. Reasoning: both fields are evidence about
+the same instant; silently preferring one hides corrupt input.
+
+**R-26 · Major.** Fractions. *Fix.* Output truncates, never rounds (`fff` on .5358… is `535`);
+state it. Input: `f`×n requires exactly n digits; `f`×n with `c` accepts 1 to n digits;
+`0` is accepted. Round trip of `c`-modified tokens is guaranteed within the width.
+Reasoning: truncation is what every library does for sub-second display, and rounding can
+carry into the seconds field.
+
+**R-27 · Major.** Blank-padded input. *Fix.* A `b`-modified token accepts the value with
+leading spaces, leading zeros or neither, up to the rung width (` 5`, `05`, `5`). Reasoning:
+blank padding exists for column alignment on output; being strict about it on input serves
+no one.
+
+**R-28.** Duplicate units in a layout (`mm[]m`, `yyyy yy`, `hh hu`). *Fix.* A compile-time
+error unless the two tokens are identical; identical duplicates are allowed for formatting
+only and are a parse-time error (R-13 style). Reasoning: two different renderings of one
+unit cannot both be authoritative on input; rejecting at compile is the A4 answer.
+
+**R-29.** Derived fields against defaulted fields. *Fix.* A derived field is validated only
+against fields that were *present in the input*; `www hu:ii` on `Sat 10:00` parses, the
+weekday is checked against nothing and discarded. `hu aa`: the meridiem MUST agree with the
+24-hour value (`12 AM` is an error, `00 AM` is not). Reasoning: validating against a default
+rejects inputs that are not wrong.
+
+**R-30 · Major.** Year range. *Fix.* `yyyy` emits exactly four digits for 0–9999, a sign plus
+four digits for negative years (`-0005`), and five or more digits for 10000+ (never
+truncates). On input `yyyy` accepts an optional leading `-` and 4 or more digits; `+` is
+rejected. `yy` with a negative year is a format-time error of the kind R-13 defines for
+parse: it cannot happen at compile, so it is the second documented post-compile error.
+
+**R-31 · Major.** Absent year defaults to 1, not a leap year, so `mm-dd` rejects `02-29`.
+*Fix.* Validate the day-of-month against a leap year when the year is absent (year 2000 as
+the validation year), and still default the resolved year to 1. Reasoning: an input without
+a year carries no information about leap status; rejecting 29 Feb is a guess.
+
+**R-32 · Major.** Hour 0 on the 12-hour clock. *Fix.* State: `h`/`hh` emit `12` for hours 0
+and 12. Add 00:05 and 12:05 to the secondary vectors (R-72).
+
+**R-33 · Major.** The en-US ordinal rule. *Fix.* State it: `st`/`nd`/`rd` for values ending
+in 1, 2, 3 except 11, 12, 13; `th` otherwise. Add 11th, 12th, 13th, 21st, 22nd, 23rd to the
+vectors.
+
+**R-34 · Major.** `u` legality. *Fix.* A fixed list, not a data-dependent rule: `u` is legal
+on `mmm`, `mmmm`, `www`, `wwww`, `qqqq`; an error everywhere else (including `qqq`, `v`, `vv`,
+`aa`). Reasoning: the rung table is the single definition of what is legal; this belongs in
+it as a column.
+
+**R-35 · Major.** Literal case on input. *Fix.* Literal and bracketed text is matched
+exactly, case included. Reasoning: literals are the author's text; case-insensitive *names*
+are a locale matter and literals are not. (If R-15 makes `rfc3339` intrinsic, the lowercase
+`t`/`z` case no longer needs the layout language to bend.)
+
+**R-36 · Major.** Offsets with seconds (LMT `+05:53:28`). *Fix.* `z`, `zz`, `o`, `oo` emit
+minutes precision, truncated; such instants are not round-trippable and the paper says so
+in the round-trip section. Reasoning: no wire format carries offset seconds; ISO 8601 does
+not.
+
+**R-37 · Major.** `vv`/`v` for a fixed-offset or UTC zone. *Fix.* `vv` emits `UTC` for UTC
+and `Etc/GMT∓h` only when the offset is a whole hour; otherwise the extended numeric offset
+(`+05:30`), which is not an identifier and is not round-trippable through `vv`. `v` emits the
+database abbreviation, or the numeric offset when the database has none. State that `v`
+output depends on the database version.
+
+**R-38 · Major.** Intrinsic layouts undefined. *Fix.* Give each intrinsic a normative
+definition in the named-layouts chapter: `isoweekdate` = ISO 8601 extended week date,
+`yyyy-Www-d`, year padded as `yyyy`; `unix` = decimal integer seconds since 1970-01-01T00:00:00Z,
+sign allowed, no leading zeros, floor for pre-epoch; `epochmilli` likewise in milliseconds;
+`http` = IMF-fixdate (RFC 9110 §5.6.7), always GMT, input accepted only in that form.
+
+**R-39 · Major.** Round trip. *Fix.* Define "identifies the instant": a layout is
+round-trippable iff it contains a year (`yyyy`, or `yy` within the window), a month and day
+(or `jjj`), a 24-hour hour or a 12-hour hour with `aa`, minute, second, a fraction wide
+enough for the instant, and a zone (`z`, `zz`, `o`, `oo`, or `vv`). Say that `hh:ii` without
+`aa` and any layout without a zone are therefore not round-trippable, and mark `iso` as
+round-tripping the instant but not the zone identity.
+
+**R-40 · Major.** Error identity. *Fix.* Give each compile error a stable code (`E1`…`E8`,
+plus the post-compile `P1` format-only, `P2` negative `yy`); state that the message MUST
+include the code, the offending token and its character offset; when several errors exist,
+report the leftmost. Resolve the overlaps: `ddu` is E5 (misapplied modifier; the rung exists
+for the letter); a stray modifier letter not after a run is E4 (unknown letter); two
+modifiers (`hub`) is E5. Add error vectors (R-72).
+
+**R-41 · Minor.** EBNF gaps. *Fix.* Define `char`, replace `same-field-letter` with a prose
+note that runs are maximal (EBNF cannot express it), and remove `[[`/`]]` from `literal` so
+that the bracket rules live in one place (the positional table).
+
+**R-42 · Minor.** "Fixed width" for zones; "never emits more than its rung width". *Fix.*
+Say zone tokens are fixed *form*, not fixed width (`z` is 1 or 6 characters), and list `z`,
+`vv` and signed years as the exceptions to the output-bound claim in the security section.
+
+---
+
+## D. Claims and argument
+
+**R-43 · High.** `00.claims.md:39,45`. *Problem.* "One example plus one rule yields the rest"
+covers rungs and modifiers only; 14 letters, 4 modifiers and `hu` must be memorised, and the
+"horizontal" axis has no order to hack along. The chop-a-segment example (`hu:ii:ss` →
+`hu:ii`) holds in every format language. *Fix.* State the claim's scope precisely: *given a
+unit's letter, every form of that unit is derivable; the letters themselves are a short table
+to learn once.* Replace the segment example with one that is specific to NITES (the modifier
+axis: `dd` → `db` → `dt`).
+
+**R-44 · High.** `00.conformance.md:3`; `00.intro.md:7`. *Problem.* "Computed, not
+hand-written" overstates: the generator hand-writes one Go expression per vector, and
+hard-codes `1st quarter`, `14th`, `a]b`. *Fix.* Say: *expected values are produced by a
+generator built on Go's `time` package and cross-checked against an independent second
+implementation* — and make that true (R-73).
+
+**R-45 · Medium.** `01.axioms.md:3`. *Fix.* Drop "every rule follows from one of them" or add
+a short table mapping each normative rule to an axiom, with "convention" as the honest entry
+for the century window, defaults, leap seconds and strictness.
+
+**R-46 · Medium.** `01.axioms.md:18`. *Fix.* Replace the assertion with the argument: optional
+parts make a layout match several shapes, so one layout no longer determines one output
+length or one parse; the cost is handled by intrinsics (R-15) and by trying two layouts.
+
+**R-47 · Medium.** `01.axioms.md:46–52`; `02.specifiers.md:46`. *Fix.* Retitle "exceptions to
+the width rule"; change "the only truncating specifier" to "the only truncating *date*
+specifier; fractions truncate by definition".
+
+**R-48 · Medium.** `00.claims.md:51` vs `01.changes.md:10`. *Fix.* Say "1.0's reference
+implementation produced `7b` for `mb`" — the spec defined it, the implementation passed it
+through (REVIEW.md I-03).
+
+**R-49 · Medium.** `00.conformance.md:16–17`. *Fix.* State the true property: *no two fields
+of the same width share a value except `yy`/`s` (26), and the secondary instant separates
+those.* Change "every field is a single digit" to "every field that can be padded".
+
+**R-50 · Medium.** `05.parsing.md:13`. *Fix.* Add: *this is the POSIX `strptime` and Go
+window; it is fixed so that the same string parses identically everywhere. It will need a
+new major version around 2050.*
+
+---
+
+## E. Factual accuracy about other systems
+
+**R-51 · Medium.** `03.background.md:13`. Excel treats `m`/`mm` as minutes after `h`/`hh`
+*or before `ss`*; Excel `hh` is 24-hour unless AM/PM is present. *Fix.* State both; the
+second fact is what makes R-10 bite for spreadsheet users.
+
+**R-52 · Medium.** `03.background.md:7`; `01.changes.md:23`. PHP `date()` is its own table;
+PHP's `strftime` is deprecated since 8.1; PHP `i` is the *padded* minute. *Fix.* Rewrite the
+sentence; cite PHP as precedent for `ii`, not `i`.
+
+**R-53 · Medium.** `03.background.md:11`. Java `YYYY` differs "for a few days around every
+new year" is overstated; it depends on locale week rules. The "documented, recurring" bug
+cites nothing. *Fix.* "In most years", and cite one incident (Twitter, 29 December 2014) plus
+Java `DD` (day of year) as the second classic.
+
+**R-54 · Medium.** `03.literals.md:59`; `02.migration.md:29`. Optional sections belong to
+`DateTimeFormatter.ofPattern` patterns generally. *Fix.* Say "Java's `DateTimeFormatter`
+patterns".
+
+**R-55 · Medium.** `03.literals.md:53`. "`[` and `]` are string delimiters nowhere": Lua long
+strings are `[[…]]`; in Excel `[h]` is elapsed hours and `[Red]` a directive. *Fix.* Add both
+to the cost paragraph; the Excel one matters because the paper cites spreadsheet users as
+evidence.
+
+**R-56 · Medium.** `07.named-layouts.md:24`; `4.finalization/00.references.md:7`. RFC 7231 is
+obsoleted by RFC 9110 (§5.6.7); HTTP-date is case-sensitive and recipients must also accept
+rfc850/asctime. *Fix.* Cite RFC 9110; say `http` emits and parses IMF-fixdate only.
+
+**R-57 · Low.** `06.locale.md:19,33`. French uses an ordinal only for the 1st (`1er`). *Fix.*
+Use `1er mars` / `14 mars` as the example of a rule that is not a suffix list.
+
+**R-58 · Low.** `02.specifiers.md:58`. *Fix.* One line: `w` is 1 = Monday (ISO); strftime
+`%w` and JavaScript `getDay()` are 0 = Sunday.
+
+**R-59 · Low.** `01.purpose.md:15`; `01.axioms.md:16`. *Fix.* Cite UTS #35's field table for
+the LDML count; soften "outlived every competitor" to "are the notation non-programmers use".
+
+**R-60 · Low.** `00.references.md`. *Fix.* Remove Django; add Excel, `SimpleDateFormat`,
+ICU/CLDR, Ruby, ISO 8601 week dates, RFC 9110; move the internal files to a "companion
+material" note outside the reference list.
+
+---
+
+## F. Structure and prose
+
+**R-61 · High.** Whole paper. No end-to-end worked example, no quick-reference card, no
+porting table from strftime / Go / LDML / .NET / Moment / Excel. *Fix.* Three additions, in
+this order: (1) a one-page *quick reference* (the rung table plus modifiers plus escapes);
+(2) a *worked example* chapter: one layout, format it, parse it, a failed parse with its
+message, a bad layout with its compile error; (3) a *porting table* with one row per foreign
+token, written after R-10 is decided. This is REVIEW.md E-01.
+
+**R-62 · Medium.** Misplaced sections. *Fix.* "What is deliberately not expressible" becomes
+its own short chapter after Specifiers; Security considerations becomes a chapter after
+Parsing; Changes and Migration move to an appendix part after References.
+
+**R-63 · Medium.** `04.grammar.md:66–69`. Go signatures in a language-neutral spec. *Fix.*
+State the two operations abstractly (checked compile returning an error value; compile-or-
+abort for constants) and move the Go form to a note.
+
+**R-64 · Medium.** "Run" used for both a letter run and a bracketed literal. *Fix.* Call the
+latter "a bracketed literal" throughout the escaping table.
+
+**R-65 · Medium.** Prose says the modifier replaces the last letter; EBNF appends it. *Fix.*
+`field = run | run-less-one modifier` is awkward in EBNF; keep `run [ modifier ]` and add the
+sentence *the rung is the length of the whole field, modifier included*, which is what
+"replace" was trying to say. Reword the Terms entry to match.
+
+**R-66 · Low.** `04.grammar.md:55`. `ddt` is "ordinal at a rung that does not exist", not "at
+a name rung"; `a` alone belongs under "unused rung", not "misapplied modifier".
+
+**R-67 · Low.** `01.purpose.md:19`. *Fix.* "Instant: a point in time. A *zoned* instant also
+carries a time zone; layouts that emit zone fields need one."
+
+**R-68 · Low.** `02.specifiers.md:116`. Resolved by R-34's fixed list.
+
+**R-69 · Low.** `01.purpose.md:9,32`. *Fix.* Refer to chapters by name, or number the
+headings in the build.
+
+**R-70 · Low.** Duplication. *Fix.* Keep the Java note in Migration only; keep the ISO-week
+rationale in "not expressible" only; keep the unchanged-token list in Changes only and have
+Migration refer to it.
+
+**R-71 · Low.** `misc/metadata.md:5`. *Fix.* "Mohamed Aamir Maniar, ManiarTech".
+
+---
+
+## G. Conformance tooling
+
+**R-72 · Major.** Vector coverage. *Fix.* Add: a UTC instant (so `z` → `Z` is tested); parse
+vectors (input, layout, expected instant or expected error) covering the century window,
+meridiem resolution, strictness, leap seconds, blank-padded input, derived-field checks;
+error vectors (layout, expected error code); `[]`, `mm[]m`, `[T]`; `qqqu`, `fc`, 00:05 and
+12:05, year 999, year −5. Keep the two instants normative and add the third (UTC) with the
+same status.
+
+**R-73 · Major.** One hand-written oracle. *Fix.* Add a second generator in another language
+(Python's `datetime` plus `zoneinfo` is enough) that produces the same JSON, and a check that
+diffs the two. A vector is accepted only when both agree. Reasoning: R-01 shows that a single
+oracle encodes its author's mistakes.
+
+---
+
+## H. Objections the paper must answer
+
+**R-74 · High.** "Why not LDML/CLDR?" The paper answers only with LDML's size and case
+sensitivity. *Fix.* Add a short section to Purpose: CLDR gives localisation data, and NITES
+packs SHOULD be generated from CLDR; ICU exists everywhere, and NITES is small enough to
+implement on top of it in an afternoon; what a case-insensitive *profile* of LDML cannot do
+is remove `MM`/`mm` without also removing the rung-1/rung-2 distinction, which is the whole
+reason NITES exists.
+
+**R-75 · High.** "Case-insensitive means fewer letters" leads to `i` and `hu`. *Fix.* Concede
+it in one sentence and quantify it: two non-guessable letters and one modifier, against a
+bug class that case sensitivity causes in every language that has it. Then let the study
+(R-20) measure it.
+
+**R-76 · Medium.** "No optional sections." *Fix.* State the answer: try the layouts you
+accept, in order, and use the intrinsic `rfc3339` for the one wire format that needs options.
+
+**R-77 · Medium.** "Digits are literal" lets a pasted Go layout compile and print a constant.
+*Fix.* A compile error for a layout containing no field token at all (*"this layout has no
+fields; every character is literal"*), which catches the pasted Go layout and costs nothing,
+since a layout with no fields has no use.
+
+**R-78 · Medium.** "English only" with no pack model. *Fix.* Name CLDR as the source of pack
+data and say packs are versioned with the CLDR release they come from.

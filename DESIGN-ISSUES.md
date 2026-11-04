@@ -49,10 +49,9 @@ root `NITES_Specification_2.0.0.docx`. Still open in REVIEW.md: I-01..I-07 (goti
 P-02 and DI-26 (vectors in CI), B-02/03/06/07/10 (build toolchain), E-01 (strftime ↔ Go ↔
 LDML ↔ NITES conversion tables — a strong adoption lever for the paper).
 
-**Next action:** the author reviews the paper (every chapter was sent to him; nothing has
-been reviewed yet). Then, in order: E-01 conversion tables as a chapter 3 section; the
-measurable-intuitiveness experiment (DECISIONS.md Open #3); build items B-02..B-10 and
-DI-26/P-02; the gotime v3 sync with the migration guide (`.000` first).
+**2026-11-04 - independent review of the paper done.** 78 findings with a recommended fix each in [REVIEW-2.0.md](REVIEW-2.0.md): wrong worked examples (one inside the vectors), the hh:mm pasted-pattern hole (R-10), an overclaimed migration story (R-11), and parse semantics too loose for two implementers to agree (group C).
+
+**Next action:** work through REVIEW-2.0.md group B with the author, R-10 first; then A, C-H. Resume from REVIEW-2.0.md's own anchor.
 
 
 ## Severity
