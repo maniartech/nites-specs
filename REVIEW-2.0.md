@@ -198,7 +198,18 @@ re-examined rather than taken as settled).
 - `z` (2026-11-04): **keep 2.0.** `Z` only when the offset is exactly zero. Reasoning: 1.0's
   unconditional `Z` labelled every non-UTC instant as UTC and parsed back cleanly, a silent
   5.5-hour error for IST; a literal `Z` is still available as `[Z]`.
-- `o`/`oo`: _pending_ (author wants an hours-only form).
+- `o`/`oo` and `z`/`zz` (2026-11-04): **swap the two rungs so the ladder reads short to
+  long; no hours-only form.** `o` → `+0530`, `oo` → `+05:30`; `z` → `Z` or `+0530`,
+  `zz` → `Z` or `+05:30`. Reasoning: every other row of the rung table grows with the rung,
+  and `+0530` is the shorter spelling, so rung 1 should be the basic form. Hours-only was
+  examined and dropped: a fixed-shape `+05` silently loses the half hour for IST, Nepal,
+  Iran and others (REVIEW.md N-02, Critical); a "compact" form that drops `:00` only when
+  the minutes are zero was rejected because the author wants a fixed shape per token; and a
+  format-time error for non-whole-hour zones was judged not worth a new failure mode. 1.0's
+  `o` (`+05`) therefore stays removed, and migrating `o` remains a silent change to list.
+  Knock-on edits: rung table and Zone table (02.specifiers.md), primary vector table
+  (00.conformance.md), `iso`/`isomilli`/`isonano` definitions become `...zz`
+  (07.named-layouts.md), `generate.go`, and DESIGN.md's tables.
 - `w`/`ww`: _pending_.
 
 **R-12 · Blocker · which tokens parse.** `2.nites/05.parsing.md:41`; vectors flags.
