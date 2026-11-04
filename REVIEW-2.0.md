@@ -128,7 +128,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | ID | Decision needed | Status |
 |---|---|---|
 | R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
-| R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Open |
+| R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
 | R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Open |
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Open |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
@@ -210,7 +210,39 @@ re-examined rather than taken as settled).
   Knock-on edits: rung table and Zone table (02.specifiers.md), primary vector table
   (00.conformance.md), `iso`/`isomilli`/`isonano` definitions become `...zz`
   (07.named-layouts.md), `generate.go`, and DESIGN.md's tables.
-- `w`/`ww`: _pending_.
+- `w`/`ww` (2026-11-04): **keep the `w` family as the weekday and add an ISO week family
+  on `k`.** `k` → `11` (week number, unpadded), `kk` → `06` (padded), `kkk` error,
+  `kkkk` → `2026` (ISO week-year). Compile rule: a layout containing any `k` token MUST NOT
+  contain a calendar-date token (`y`, `m`, `d`, `j`, `q` families); `w` may appear with
+  either family. Reasoning: ISO 8601 pairs the week number with the *week-year*, and every
+  major library that offers a week number also offers the week-year (strftime `%V`/`%G`,
+  LDML `w`/`Y`, SQL `IW`/`IYYY`); week numbers are a daily requirement in European
+  business (KW, ERP, logistics, payroll, retail calendars), so leaving them out is a real
+  gap. The known bugs are week number beside the calendar year (`2024-W01` for
+  30 Dec 2024) and week-year beside the calendar month (Java's `YYYY-MM-dd`); the compile
+  rule makes both unwritable, which is DEC-05's "make the bug unrepresentable" applied
+  to this family, and it replaces DEC-21's blanket removal. 1.0's `ww` is *not* restored,
+  because that would make the `w` ladder two units (number = week, name = weekday) and break
+  the rung rule the paper rests on; the `ww` migration stays a listed silent change with a
+  gotime deprecation warning. Letter `k` chosen (mnemonic KW, Kalenderwoche; unassigned).
+  Rendering (primary / secondary / 30 Dec 2025): `kkkk-[W]kk-w` → `2026-W11-6` /
+  `2026-W06-4` / `2026-W01-2`; `kkkk[W]kkw` → `2026W116`; `[KW ]k` → `KW 11`;
+  `kkkk[]kk` → `202611` (no-split rule: `kkkkkk` is an error); `yyyy-[W]kk` and
+  `kkkk-mm-dd` are compile errors. Parsing: absent fields default to 1 (week-year 1, week 1,
+  Monday), so `2026-W11` → 2026-03-09 and `2026` with `kkkk` → 2025-12-29; the week is
+  range-checked against its week-year (`2025-W53` is a parse error, `2026-W53` is valid);
+  in a week layout `w` determines the date, in a calendar layout it is only validated.
+  `isoweekdate` is now definable as `kkkk-[W]kk-w` and stops being intrinsic. Knock-on
+  edits: rung table, Date table and Reserved letters (02.specifiers.md; `k` leaves the
+  unassigned list), grammar error list (04.grammar.md, new error "week and calendar fields
+  in one layout"), parsing chapter (05.parsing.md: determining vs derived `w`, defaults,
+  week range), named layouts (07.named-layouts.md), vectors (`generate.go`, add a 30 Dec
+  2025 edge case), changes/migration chapters, DESIGN.md and DECISIONS.md (new DEC-40
+  superseding DEC-21).
+
+**Decision summary (2026-11-04): R-11 decided.** Migration chapter lists `.000`, `w`/`ww`,
+`o`, `z` as silent changes with before/after output; gotime v3 warns on `w`/`ww` for one
+release. Token meanings per the three bullets above. Status table: Decided.
 
 **R-12 · Blocker · which tokens parse.** `2.nites/05.parsing.md:41`; vectors flags.
 *Problem.* The paper says `q` and the `w` family parse as *derived* fields (validated, cannot
