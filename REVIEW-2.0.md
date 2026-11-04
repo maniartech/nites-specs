@@ -125,6 +125,20 @@ executable's directory or a flag; check the error; set the spec string to `NITES
 
 Taken in this order; each later item is easier once the earlier one is settled.
 
+| ID | Decision needed | Status |
+|---|---|---|
+| R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Open |
+| R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Open |
+| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Open |
+| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Open |
+| R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
+| R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
+| R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
+| R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Open |
+| R-18 | `kitchen` matches Go (`5:09PM`) | Open |
+| R-19 | Migration chapter normative; gotime guide is product docs | Open |
+| R-20 | Natural/intuitive: run the study, or call them design goals | Open |
+
 **R-10 · High · the `hh:mm` hole.** `1.intro/00.intro.md:5`; `2.nites/00.claims.md:15–19`;
 `2.nites/01.axioms.md:22`.
 *Problem.* Paste Java's canonical `yyyy-MM-dd HH:mm:ss`, or Excel's `yyyy-mm-dd hh:mm:ss`.
@@ -149,6 +163,8 @@ table is needed regardless, because `HH` → `hu` cannot be caught by any rule. 
 *silence is forbidden*, argues for the rule: the language already rejects `hhh` because it is
 "the likeliest typo"; `hh:mm` is likelier still.
 
+**Decision:** _pending_
+
 **R-11 · High · "only one silent change" is false.** `3.conformance/02.migration.md:11,21`;
 `3.conformance/01.changes.md:13,22`.
 *Problem.* By the paper's own definition (*valid in both versions with different meanings*)
@@ -165,6 +181,8 @@ valid 2.0), which is the only practical way to make that change loud. Do not cha
 2.0 language for this; the preserved-spelling policy was the right call, and this is its
 known cost.
 
+**Decision:** _pending_
+
 **R-12 · Blocker · which tokens parse.** `2.nites/05.parsing.md:41`; vectors flags.
 *Problem.* The paper says `q` and the `w` family parse as *derived* fields (validated, cannot
 determine the date); the vectors say they are format-only. The same line also lists "the name
@@ -176,6 +194,8 @@ checked against the resolved date; a mismatch is a parse error. Remove the `m` n
 from the list; they are ordinary determining fields. Reasoning: a layout with a weekday
 in it is common (`http`, every email date) and parsing it must work; treating the weekday as
 a check rather than a determinant is what every mature library does.
+
+**Decision:** _pending_
 
 **R-13 · Blocker · `Compile` has no parse mode.** `2.nites/04.grammar.md:58,67`;
 `1.intro/01.purpose.md:28`.
@@ -191,6 +211,8 @@ raised at compile; whether it can parse is reported at the first parse". Reasoni
 parameter doubles the API surface for a case that is rare, and a layout compiled once is
 routinely used both ways.
 
+**Decision:** _pending_
+
 **R-14 · Blocker · named-layout selection.** `2.nites/07.named-layouts.md`;
 `1.intro/01.purpose.md:27`.
 *Problem.* Every name is also a lexically possible layout: `iso` is `i`+`s`+`o`, giving
@@ -204,6 +226,8 @@ a sigil such as `@iso` inside layout strings would make `@` the first special no
 character and break "every non-letter is literal"; a separate lookup keeps the layout
 language untouched.
 
+**Decision:** _pending_
+
 **R-15 · High · `rfc3339` alias.** `2.nites/07.named-layouts.md:26`.
 *Problem.* `rfc3339` as an alias of `iso` rejects valid RFC 3339 input: optional fractional
 seconds, lowercase `t` and `z` (RFC 3339 §5.6 note), second 60.
@@ -212,6 +236,8 @@ the RFC 3339 grammar (any fraction length, `t`/`T`, `z`/`Z`, offset forms). Drop
 Reasoning: an alias that is wrong on input is worse than no alias, and RFC 3339 is the one
 wire format every service parses; the paper's "no optional sections" rule is about *layouts*
 and intrinsics are explicitly outside it.
+
+**Decision:** _pending_
 
 **R-16 · Blocker · adjacency and greedy parsing.** `2.nites/04.grammar.md:57`;
 `2.nites/05.parsing.md:53,62`; `2.nites/03.literals.md:63`.
@@ -229,6 +255,8 @@ nothing, so the output is still adjacent). `vv` is not a digit token but may con
 so `vv` followed by `z`/`o` is also rejected. Reasoning: the rule must guarantee that greedy
 one-pass parsing round-trips, so it must be stated in terms of what the parser sees.
 
+**Decision:** _pending_
+
 **R-17 · High · `hu` and the missing unpadded 24-hour form.** `2.nites/02.specifiers.md:38,83,125`;
 `2.nites/01.axioms.md:46`.
 *Problem.* `u` means uppercase everywhere except after `h`, where it selects the 24-hour
@@ -242,6 +270,8 @@ the workaround (`hub` is not available either; use `hu`). If the author wants th
 the only letter-preserving option is a modifier on `h` at rung 1, which conflicts with
 "a modifier replaces the last letter" at rung 1; the asymmetry is the cheaper choice.
 
+**Decision:** _pending_
+
 **R-18 · Medium · `kitchen`.** `2.nites/07.named-layouts.md:15`.
 *Problem.* The name is borrowed from Go, but Go's `Kitchen` is `3:04PM` with no space; the
 NITES entry gives `5:09 PM`.
@@ -249,11 +279,15 @@ NITES entry gives `5:09 PM`.
 borrowed thing; the Go implementation is the reference one, and its users will expect the Go
 output.
 
+**Decision:** _pending_
+
 **R-19 · Medium · which migration text is normative.** `1.intro/02.scope.md:29`;
 `3.conformance/02.migration.md:3`.
 *Recommendation.* The migration chapter is normative for the *language* (what changed and
 how); the gotime guide is product documentation for *users of that library*. Say exactly that
 in both places and drop "a separate guide accompanies" from Scope.
+
+**Decision:** _pending_
 
 **R-20 · High · "testable" claims with no test.** `2.nites/00.claims.md:3,5`;
 `1.intro/00.intro.md:5`.
@@ -266,6 +300,8 @@ exists, recast *natural* and *intuitive* as design goals with stated predictions
 "testable" for hackability and for the conformance suite. Reasoning: a paper that promises a
 test it never runs invites the obvious objection; a paper that reports even a small study
 closes it.
+
+**Decision:** _pending_
 
 ---
 
