@@ -193,7 +193,13 @@ valid 2.0), which is the only practical way to make that change loud. Do not cha
 2.0 language for this; the preserved-spelling policy was the right call, and this is its
 known cost.
 
-**Decision:** _pending_
+**Decision:** _in progress_, token by token (the author prefers the 1.0 meanings, so each is
+re-examined rather than taken as settled).
+- `z` (2026-11-04): **keep 2.0.** `Z` only when the offset is exactly zero. Reasoning: 1.0's
+  unconditional `Z` labelled every non-UTC instant as UTC and parsed back cleanly, a silent
+  5.5-hour error for IST; a literal `Z` is still available as `[Z]`.
+- `o`/`oo`: _pending_ (author wants an hours-only form).
+- `w`/`ww`: _pending_.
 
 **R-12 · Blocker · which tokens parse.** `2.nites/05.parsing.md:41`; vectors flags.
 *Problem.* The paper says `q` and the `w` family parse as *derived* fields (validated, cannot
