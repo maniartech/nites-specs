@@ -127,7 +127,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 
 | ID | Decision needed | Status |
 |---|---|---|
-| R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Open |
+| R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
 | R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Open |
 | R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Open |
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Open |
@@ -163,7 +163,19 @@ table is needed regardless, because `HH` → `hu` cannot be caught by any rule. 
 *silence is forbidden*, argues for the rule: the language already rejects `hhh` because it is
 "the likeliest typo"; `hh:mm` is likelier still.
 
-**Decision:** _pending_
+**Decision (2026-11-04): (b) own it; no compile rule.** Reasoning: `hh:mm` is a well-formed
+layout with one clear meaning in NITES (hour, then month), and a rule that rejects a
+well-formed layout because of what it means in *another* language is a heuristic, not a
+grammar rule. Such a rule would have no principled stopping point (why `hh:mm` but not
+`HH` → `hh`, `dd/mm` for US users, or `ss.sss`?), would need the `hh:[]mm` escape to be
+taught, and would make the compiler's error list depend on foreign notations. NITES keeps its
+compile errors to properties of NITES itself (unknown rungs, bad modifiers, unterminated
+literals, no-split violations). The pasted-pattern risk is a porting concern and is handled
+where porting is explained: the paper states plainly that patterns pasted from LDML, Java,
+.NET or Excel are not NITES and may be silently wrong, and ships a porting table (R-61,
+REVIEW.md E-01) whose first rows are `MM`/`mm` → `ii` and `HH` → `hu`. The headline claim is
+reworded to what is actually guaranteed: a NITES layout never produces wrong output *for the
+layout as written*. Status table: Decided.
 
 **R-11 · High · "only one silent change" is false.** `3.conformance/02.migration.md:11,21`;
 `3.conformance/01.changes.md:13,22`.
