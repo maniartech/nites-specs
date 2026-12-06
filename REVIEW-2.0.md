@@ -136,7 +136,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Decided: option 1 - variable-width number never followed by a number; `[]` does not separate |
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
 | R-18 | `kitchen` matches Go (`5:09PM`) | Decided: renamed `shorttime` (`5:09 PM`); gotime may add `kitchen` as a library name |
-| R-19 | Migration chapter normative; gotime guide is product docs | Open |
+| R-19 | Migration chapter normative; gotime guide is product docs | Decided: earlier text was a draft; paper becomes NITES 1.0; changes chapter informative |
 | R-20 | Natural/intuitive: run the study, or call them design goals | Open |
 
 **R-10 · High · the `hh:mm` hole.** `1.intro/00.intro.md:5`; `2.nites/00.claims.md:15–19`;
@@ -517,7 +517,27 @@ contents/. Status table: Decided.
 how); the gotime guide is product documentation for *users of that library*. Say exactly that
 in both places and drop "a separate guide accompanies" from Scope.
 
-**Decision:** _pending_
+**Decision (2026-12-06): the earlier text was a draft; this paper is NITES 1.0, and
+migration is informative only.** New fact from the author: the earlier NITES text was a
+draft with suggestions, never a finalized standard. Consequences, all decided:
+- **Version.** This paper is **NITES 1.0**, the first final version. The earlier text is
+  "the 2024 draft". Every "NITES 2.0" in contents/ becomes "NITES 1.0"; every "NITES 1.0"
+  that means the earlier text becomes "the draft"; metadata version `1.0`, `.env`
+  `PROJECT_VERSION="1.0.0"`, output `NITES_Specification_1.0.0.docx`; DESIGN.md,
+  DECISIONS.md and README.md follow. Review files keep their names (REVIEW-2.0.md is a
+  historical label for this review).
+- **Migration.** The paper has no normative migration chapter: nobody can be bound to
+  upgrade from a draft. 02.migration.md and 01.changes.md merge into one informative
+  chapter, "Changes from the draft", which keeps the change table, the reasons, and the
+  list of spellings whose meaning changed (`.000`, `w`/`ww`, `o`, `z` per R-11). Upgrade
+  steps for gotime users live in gotime's own guide, which links to that chapter; if they
+  differ, the paper wins on what the language means.
+- **Unchanged.** The R-11 policy of keeping draft spellings where possible stays, because
+  gotime v2 users have layouts written against the draft.
+Reasoning: calling the first final version 2.0 tells readers a final 1.0 existed and invites
+"what was wrong with it?"; a normative migration path from a draft over-reaches and
+conflicts with P-1 (the paper defines the language, each library documents its own upgrade).
+Nothing is published yet, so the rename costs only edits. Status table: Decided.
 
 **R-20 · High · "testable" claims with no test.** `2.nites/00.claims.md:3,5`;
 `1.intro/00.intro.md:5`.
