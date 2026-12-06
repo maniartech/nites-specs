@@ -132,7 +132,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
-| R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
+| R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Decided: built-in; output = `iso`, input = full RFC 3339 grammar |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Open |
 | R-18 | `kitchen` matches Go (`5:09PM`) | Open |
@@ -401,7 +401,22 @@ Reasoning: an alias that is wrong on input is worse than no alias, and RFC 3339 
 wire format every service parses; the paper's "no optional sections" rule is about *layouts*
 and intrinsics are explicitly outside it.
 
-**Decision:** _pending_
+**Decision (2026-12-06): `rfc3339` is a built-in (intrinsic) entry; the alias is dropped.**
+On output it is identical to `iso` (`2026-03-14T17:09:26+05:30`). On input it accepts the
+RFC 3339 `date-time` grammar: fraction absent or of any length, `Z`/`z` or a numeric offset,
+`T`/`t` or a space as separator (RFC 3339 §5.6 note), any letter case. Reasoning: an alias
+that rejects valid input is worse than no name; RFC 3339 is the de facto JSON date (JSON
+Schema and OpenAPI `date-time` cite it, and the most common JSON timestamp, JavaScript's
+`2026-03-14T11:39:26.535Z`, has a fraction `iso` rejects); intrinsic entries already exist
+(`http`, `unix`), and the "no optional sections" rule governs layouts, not intrinsics. A
+compound name such as `rfc3339iso` was considered and rejected: it repeats one meaning,
+users search for the plain name, and numbers in names are easily mistyped. The registry
+table shows the relation instead: same output as `iso`, wider input. Open detail for the
+apply phase: second 60 (leap second) handling, which must follow the paper's existing
+range rules; decide when writing the entry. JSON library behaviours cited in the
+discussion are from memory and MUST be verified before they enter the paper. Edits:
+07.named-layouts.md (new row, alias removed, note), vectors (input cases for each form).
+Status table: Decided.
 
 **R-16 · Blocker · adjacency and greedy parsing.** `2.nites/04.grammar.md:57`;
 `2.nites/05.parsing.md:53,62`; `2.nites/03.literals.md:63`.
