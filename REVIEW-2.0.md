@@ -27,8 +27,8 @@ identity too loose for two implementers to agree.
 recorded with reasoning under each item's **Decision** line. Two cross-cutting outcomes
 affect every later fix: principle **P-1, "NITES never interferes"** (under R-13: the paper
 fixes meaning; API, parse support and conformance class belong to implementers, and values
-never differ), and **R-19: this paper is NITES 1.0**, the earlier text being "the 2024
-draft". Nothing in `contents/` is edited yet.
+never differ), and **R-19: this paper is NITES 1.0**, released first as "NITES 1.0, Draft, December
+2026"; the earlier text is "the 2024 draft". Nothing in `contents/` is edited yet.
 
 **Next action:** apply the decisions and fix the other groups. Order: (1) group A, generator
 first (`conformance/generate.go`: `hh[h]` bug, flags, spec string, plus every B decision
@@ -544,6 +544,16 @@ Reasoning: calling the first final version 2.0 tells readers a final 1.0 existed
 "what was wrong with it?"; a normative migration path from a draft over-reaches and
 conflicts with P-1 (the paper defines the language, each library documents its own upgrade).
 Nothing is published yet, so the rename costs only edits. Status table: Decided.
+
+**Amendment (2026-12-06): released as a dated draft first.** Requested by the author. The
+paper is labelled **"NITES 1.0, Draft, December 2026"** until it is finalized, then the word
+"Draft" and the date label are dropped and it becomes NITES 1.0. The body text says
+"NITES 1.0" throughout from the start, so finalizing changes only the title page, the
+version settings and the file name. Labels: metadata `version: "1.0 Draft (December 2026)"`;
+`.env` `PROJECT_VERSION="1.0.0-draft.2026-12"`; output
+`NITES_Specification_1.0.0-draft.2026-12.docx` (semantic-versioning pre-release form, so
+it sorts before `1.0.0`). The earlier text stays "the 2024 draft". A later draft before
+final, if needed, takes its month (for example `1.0.0-draft.2027-02`).
 
 **R-20 · High · "testable" claims with no test.** `2.nites/00.claims.md:3,5`;
 `1.intro/00.intro.md:5`.
