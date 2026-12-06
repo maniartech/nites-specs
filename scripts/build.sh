@@ -93,10 +93,15 @@ generate_doc() {
     --lua-filter=./filters/adjust-headings.lua \
     --verbose
 
-  # Generate the Word document from the LaTeX file
-  pandoc $output_latex -o $output_doc \
-    --from=latex --to=docx \
+  # Generate the Word document straight from the markdown. Going through the
+  # LaTeX file loses every table with wrapped columns (pandoc cannot read back
+  # its own p{} column specs) and the filters' Word page breaks.
+  pandoc -s $temp_markdown -o $output_doc \
+    --toc --toc-depth=2 \
+    --from=markdown --to=docx \
     --reference-doc=$misc_dir/template.odt \
+    --lua-filter=./filters/add-page-breaks.lua \
+    --lua-filter=./filters/adjust-headings.lua \
     --verbose
 
   echo "Word document generated: $output_doc"

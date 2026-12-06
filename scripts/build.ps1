@@ -107,9 +107,15 @@ if (-not (Test-Path $refDoc)) {
     $refDoc = Join-Path $miscDir "template.dotx"
 }
 
-pandoc $outputLatex -o $outputDoc `
-    --from=latex --to=docx `
+# Straight from the markdown: going through the LaTeX file loses every table
+# with wrapped columns (pandoc cannot read back its own p{} column specs) and
+# the filters' Word page breaks.
+pandoc -s $tempMarkdown -o $outputDoc `
+    --toc --toc-depth=2 `
+    --from=markdown --to=docx `
     --reference-doc=$refDoc `
+    --lua-filter=./filters/add-page-breaks.lua `
+    --lua-filter=./filters/adjust-headings.lua `
     --verbose
 
 Write-Host "Word document generated at: $outputDoc"
