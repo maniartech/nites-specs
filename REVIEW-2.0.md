@@ -129,8 +129,8 @@ Taken in this order; each later item is easier once the earlier one is settled.
 |---|---|---|
 | R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
 | R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
-| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable, tolerant by default, optional strict; lone quarter sets month |
-| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Open |
+| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
+| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: outcome normative (error before input is read), API shape implementation-defined |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
@@ -264,8 +264,9 @@ recommendation above: the author chose tolerance over rejection.
   ignored if it disagrees with the resolved date or time. `Sun, 14 Mar 2026` parses as
   2026-03-14; `Q3 2026-03-14` parses as 2026-03-14; `17:09 AM` with `hu:ii aa` parses as
   17:09. `Xyz, 14 Mar 2026` is a parse error, because `Xyz` is not a weekday name.
-- **Strict is optional.** An implementation MAY offer a strict parse that rejects such a
-  mismatch. It MUST NOT be the default. Same standing as the parse-in-location variant.
+- **Tolerant or strict is implementation-defined** (amended 2026-12-06, see below). An
+  implementation MAY accept a disagreeing derived field or MAY reject it, MAY offer both,
+  and MUST document which is its default.
 - **A quarter with no month or day-of-year in the layout sets the month** to the quarter's
   first month: `qqq yyyy` reading `Q3 2026` gives 2026-07-01.
 - **In a week layout `w` determines** (R-11), so no disagreement can arise.
@@ -289,6 +290,17 @@ enforced", and the claims chapter must not say contradictory input is rejected. 
 library behaviours cited here are from memory and MUST be verified against their
 documentation and cited before they enter the paper. Status table: Decided.
 
+**Amendment (2026-12-06): the default is left to the implementer.** The author's principle:
+the specification fixes what a layout means and leaves library policy to the library.
+Guardrail that keeps this safe: the two permitted behaviours differ only in *accept or
+reject*, never in the value. If the input is accepted, the result MUST be exactly what the
+determining fields give. So two conforming implementations can never return different
+instants for the same input and layout; one may return an error where the other returns
+the value. Still normative for all: an invalid name is an error; a lone quarter sets the
+month; month names determine; `w` determines in a week layout. Vectors for the mismatch
+cases carry the expected value and are tagged `accept_or_error`. The paper recommends
+tolerance as the default for interoperability, as a SHOULD-free note, not a requirement.
+
 **R-13 · Blocker · `Compile` has no parse mode.** `2.nites/04.grammar.md:58,67`;
 `1.intro/01.purpose.md:28`.
 *Problem.* Error 8 ("format-only specifier in a parsing layout") and the `vv` conformance
@@ -303,7 +315,19 @@ raised at compile; whether it can parse is reported at the first parse". Reasoni
 parameter doubles the API surface for a case that is rare, and a layout compiled once is
 routinely used both ways.
 
-**Decision:** _pending_
+**Decision (2026-12-06): the API shape is left to the implementer; the spec fixes only the
+outcome.** Normative text: a layout containing a format-only token (`t`-modified tokens,
+`v`) is well-formed and MUST format. It MUST NOT be parsed: an implementation MUST report
+an error naming the token no later than the first attempt to parse with it, before any
+input is consumed, and MUST NOT silently skip or guess. *When* the error is raised
+(a separate parse-compile function, a flag on the compiled layout, or the first `Parse`
+call) is implementation-defined. Reasoning: `Compile`/`MustCompile` in the paper is an
+illustration of an error channel, not a mandated API; languages differ (Go returns errors,
+Java throws, Rust has `Result`), and a spec that dictates function names over-reaches. The
+contradiction is removed by amending two sentences: error 8 leaves the *compile* error
+list and becomes a parse-side rule in 05.parsing.md, and the purpose chapter says every
+error about a layout's *shape* is raised when the layout is compiled. The `vv`
+conformance-level wording follows the same pattern. Status table: Decided.
 
 **R-14 · Blocker · named-layout selection.** `2.nites/07.named-layouts.md`;
 `1.intro/01.purpose.md:27`.
