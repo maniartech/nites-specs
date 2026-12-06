@@ -129,7 +129,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 |---|---|---|
 | R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
 | R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
-| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Open |
+| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable, tolerant by default, optional strict; lone quarter sets month |
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Open |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
@@ -256,7 +256,38 @@ from the list; they are ordinary determining fields. Reasoning: a layout with a 
 in it is common (`http`, every email date) and parsing it must work; treating the weekday as
 a check rather than a determinant is what every mature library does.
 
-**Decision:** _pending_
+**Decision (2026-12-06): parseable and tolerant by default; strict is optional.** Not the
+recommendation above: the author chose tolerance over rejection.
+- **Derived fields are read, not enforced.** A weekday (`w` family in a calendar layout), a
+  quarter (`q` family in a layout that has a month or day-of-year) and a meridiem beside
+  `hu` MUST match a valid value of their rung in the right position; the value is then
+  ignored if it disagrees with the resolved date or time. `Sun, 14 Mar 2026` parses as
+  2026-03-14; `Q3 2026-03-14` parses as 2026-03-14; `17:09 AM` with `hu:ii aa` parses as
+  17:09. `Xyz, 14 Mar 2026` is a parse error, because `Xyz` is not a weekday name.
+- **Strict is optional.** An implementation MAY offer a strict parse that rejects such a
+  mismatch. It MUST NOT be the default. Same standing as the parse-in-location variant.
+- **A quarter with no month or day-of-year in the layout sets the month** to the quarter's
+  first month: `qqq yyyy` reading `Q3 2026` gives 2026-07-01.
+- **In a week layout `w` determines** (R-11), so no disagreement can arise.
+- **Month names are determining fields** and leave the derived list; that line of
+  05.parsing.md was a slip.
+- The vectors' `format_only` flags on the `q` and `w` families are removed; vectors are
+  added for each row above, including the tolerant mismatch cases.
+
+Reasoning: the weekday, the quarter beside a month, and the marker beside a 24-hour hour are
+redundant. The determining fields already fix the instant, so ignoring a disagreeing
+redundant field guesses nothing and produces exactly what the determining fields say.
+Real systems emit such dates, and rejecting them breaks interoperability over a field
+nobody needed: RFC 9110 asks HTTP recipients to be robust in parsing, and C `strptime`,
+Python and Go read the weekday without enforcing it. Java and .NET reject a mismatch, and
+RFC 5322 says the weekday MUST match, which is why a strict parse is allowed for users who
+want corrupted input caught (audit, finance). Format-only was rejected outright: it would
+make `http`, `stamp` and every email date unparseable. Cost, accepted: a corrupted date
+with an intact weekday passes by default. Wording to fix when applying: the parsing
+chapter says derived fields are "validated for consistency"; it becomes "read, not
+enforced", and the claims chapter must not say contradictory input is rejected. The
+library behaviours cited here are from memory and MUST be verified against their
+documentation and cited before they enter the paper. Status table: Decided.
 
 **R-13 · Blocker · `Compile` has no parse mode.** `2.nites/04.grammar.md:58,67`;
 `1.intro/01.purpose.md:28`.
