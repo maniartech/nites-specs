@@ -29,6 +29,9 @@ affect every later fix: principle **P-1, "NITES never interferes"** (under R-13:
 fixes meaning; API, parse support and conformance class belong to implementers, and values
 never differ), and **R-19: this paper is NITES 1.0**, released first as "NITES 1.0, Draft, December
 2026"; the earlier text is "the 2024 draft". Nothing in `contents/` is edited yet.
+The author also decided R-35 (literals case-insensitive on input) and R-71 (byline); R-29
+is aligned with R-12. **No question remains for the author**: every other finding in
+groups A and C-H is applied with its recommended fix.
 
 **Next action:** apply the decisions and fix the other groups. Order: (1) group A, generator
 first (`conformance/generate.go`: `hh[h]` bug, flags, spec string, plus every B decision
@@ -636,6 +639,10 @@ against fields that were *present in the input*; `www hu:ii` on `Sat 10:00` pars
 weekday is checked against nothing and discarded. `hu aa`: the meridiem MUST agree with the
 24-hour value (`12 AM` is an error, `00 AM` is not). Reasoning: validating against a default
 rejects inputs that are not wrong.
+**Aligned with R-12 (2026-12-06).** The "meridiem MUST agree" sentence is replaced by
+R-12's rule: a disagreeing `aa` beside `hg` is accepted or rejected by implementation
+choice, and if accepted the value comes from `hg`. The rest of the fix stands: derived
+fields are checked only against fields present in the input.
 
 **R-30 · Major.** Year range. *Fix.* `yyyy` emits exactly four digits for 0–9999, a sign plus
 four digits for negative years (`-0005`), and five or more digits for 10000+ (never
@@ -664,6 +671,13 @@ it as a column.
 exactly, case included. Reasoning: literals are the author's text; case-insensitive *names*
 are a locale matter and literals are not. (If R-15 makes `rfc3339` intrinsic, the lowercase
 `t`/`z` case no longer needs the layout language to bend.)
+**Decision (2026-12-06): case-insensitive, not the fix above.** Literal and bracketed text
+is matched ignoring ASCII case on input, like names: `[T]` reads `T` or `t`, `[Week ]`
+reads `week `. Output is unchanged; literals are written exactly as given. Reasoning: with
+R-12's tolerance and names already case-insensitive, one rule now covers every letter in
+the input, which is simpler to state and to learn; a literal's case carries no information
+a date needs. Non-ASCII literal letters follow the same folding rule as names in a future
+language pack; in this version, ASCII only.
 
 **R-36 · Major.** Offsets with seconds (LMT `+05:53:28`). *Fix.* `z`, `zz`, `o`, `oo` emit
 minutes precision, truncated; such instants are not round-trippable and the paper says so
@@ -832,6 +846,7 @@ rationale in "not expressible" only; keep the unchanged-token list in Changes on
 Migration refer to it.
 
 **R-71 · Low.** `misc/metadata.md:5`. *Fix.* "Mohamed Aamir Maniar, ManiarTech".
+**Decision (2026-12-06): "Mohamed Aamir Maniar, ManiarTech"**, as recommended.
 
 ---
 
