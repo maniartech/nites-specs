@@ -10,6 +10,13 @@ IDs are stable (`DI-nn`). Do not renumber.
 
 ## ▶ RESUME HERE
 
+> **Superseded (2026-12-06).** This tracker is closed; the current resume anchor is in REVIEW-2.0.md. The specification is the paper in
+> `contents/`, now **NITES 1.0, Draft, December 2026**, and the decisions taken after this
+> file closed are in [REVIEW-2.0.md](REVIEW-2.0.md) (summary: DECISIONS.md DEC-40). Names
+> used below that later changed: "1.0" here means the 2024 draft and "2.0" means NITES 1.0;
+> `hu` is now `hg`; `kitchen` is now `shorttime`; `z`/`o` rungs, the `k` week family and
+> error codes E1 to E8 are as in the paper.
+
 **Current state (2026-09-26):** Locked today — **reading ignores capitals** for all names;
 **`aa` writes `PM`** exactly as 1.0 did (no `au`, no lowercase modifier); **English only**
 in v1, with other languages to be added later **only additively** (DESIGN.md §10, which now

@@ -765,6 +765,40 @@ Seven loose ends, settled with the recommended defaults.
 7. **`qqu` is an error.** `Q1` is already uppercase, so `u` there would change nothing —
    the same reasoning that makes `au` an error.
 
+
+### DEC-40 · Decisions on the independent review (2026-12-06)
+
+The independent review of the paper (REVIEW-2.0.md, 78 findings) needed eleven author
+decisions. Each is recorded there in full, with the options and the reasoning; this is the
+summary.
+
+1. **P-1, NITES never interferes** (R-13). The paper fixes what a layout means. Whether a
+   library formats only, parses too, or is tolerant of derived fields is the library's
+   choice; the value never differs. Conformance classes: formatter, parser, both.
+2. **The paper is NITES 1.0** (R-19). Released first as "NITES 1.0, Draft, December 2026";
+   the earlier text is "the 2024 draft". The changes appendix is informative.
+3. **Pasted patterns are owned, not forbidden** (R-10). `yyyy-MM-dd HH:mm:ss` compiles; the
+   porting chapter opens with the warning and a porting table.
+4. **Zone tokens** (R-11). `z` `+0530`, `zz` `+05:30`, both `Z` at UTC; `o` `+0530`, `oo`
+   `+05:30`, never `Z`. No hours-only form.
+5. **ISO week family** (R-11). `k`/`kk` the ISO week, `kkkk` the week-year; mixing a `k`
+   token with `y`, `q`, `m`, `d` or `j` is error E7. `w` is the ISO weekday in either.
+6. **Derived fields parse** (R-12, R-29). Weekday beside a date, quarter beside a month,
+   `aa` beside `hg`: tolerant or strict is implementation-defined. A lone quarter sets the
+   month. Two tokens for one field must agree.
+7. **Named layouts** (R-14). Used on their own, never inside a layout; names unique and
+   case-insensitive, aliases included.
+8. **`rfc3339` is intrinsic** (R-15). Writes what `iso` writes; reads the full RFC 3339
+   grammar.
+9. **Adjacency** (R-16). A variable-width number may not be followed by another number
+   (E6); `[]` does not separate.
+10. **24-hour clock is `hg`** (R-17). `g`, "greater range", is a modifier legal only on `h`.
+11. **`kitchen` becomes `shorttime`** (R-18), `5:09 PM`; gotime may keep `kitchen` as a
+    library name.
+12. **Natural and intuitive are design goals** (R-20); hackable is argued. The
+    guess-the-output study is future work.
+13. **Literals are case-insensitive on input** (R-35), like names.
+
 ---
 
 ## Open
@@ -776,7 +810,7 @@ DESIGN-ISSUES.md:
 |---|---|---|
 | 1 | **`vv` parsing needs tzdata** (DI-24) | Becomes a conformance level above Core. |
 | 2 | **Java bracket clash** | `[...]` means optional sections in `DateTimeFormatterBuilder`. Belongs in the migration guide. |
-| 3 | **Making intuitiveness measurable** | Predict/produce tests without documentation, scored against strftime, Go and LDML. Would turn the acronym's central word from an assertion into a result. |
+| 3 | **Making intuitiveness measurable** (R-20, deferred by DEC-40) | Predict/produce tests without documentation, scored against strftime, Go and LDML. Would turn the acronym's central word from an assertion into a result. |
 | 4 | **Vectors in CI; duplicate tables** (DI-26, DI-27) | Done in the later spec-correction phase. |
 
 Settled since the first draft and removed from this list: `g` (gone — DEC-27), `j` (kept),

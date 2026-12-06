@@ -1,5 +1,12 @@
 # NITES 2.0 — Language Design
 
+> **Superseded (2026-12-06).** This file is history. The specification is the paper in
+> `contents/`, now **NITES 1.0, Draft, December 2026**, and the decisions taken after this
+> file closed are in [REVIEW-2.0.md](REVIEW-2.0.md) (summary: DECISIONS.md DEC-40). Names
+> used below that later changed: "1.0" here means the 2024 draft and "2.0" means NITES 1.0;
+> `hu` is now `hg`; `kitchen` is now `shorttime`; `z`/`o` rungs, the `k` week family and
+> error codes E1 to E8 are as in the paper.
+
 **Status:** Design record, closed 2026-10-29. **The normative specification is the paper in
 `contents/`**, which was written from this file; where the two differ, `contents/` wins and
 this file should be corrected. This file is kept because it records how the design was

@@ -23,22 +23,35 @@ identity too loose for two implementers to agree.
 
 ## ▶ RESUME HERE
 
-**State (2026-12-06):** Group B is **closed**: all eleven decisions (R-10 to R-20) are
-recorded with reasoning under each item's **Decision** line. Two cross-cutting outcomes
-affect every later fix: principle **P-1, "NITES never interferes"** (under R-13: the paper
-fixes meaning; API, parse support and conformance class belong to implementers, and values
-never differ), and **R-19: this paper is NITES 1.0**, released first as "NITES 1.0, Draft, December
-2026"; the earlier text is "the 2024 draft". Nothing in `contents/` is edited yet.
-The author also decided R-35 (literals case-insensitive on input) and R-71 (byline); R-29
-is aligned with R-12. **No question remains for the author**: every other finding in
-groups A and C-H is applied with its recommended fix.
+**State (2026-12-06, end of day):** The review is **applied**. Every finding R-01 to R-78
+is Fixed in `contents/`, `conformance/` and the built docx, except R-20's study, which is
+Deferred by decision (natural and intuitive are stated as design goals; the study is future
+work). The paper is now **NITES 1.0, Draft, December 2026**
+(`NITES_Specification_1.0.0-draft.2026-12.docx`). `conformance/check.py` cross-checks the
+Go generator against the independent Python implementation and every example in the paper:
+352 vector checks, 212 paper checks, 0 failures.
 
-**Next action:** apply the decisions and fix the other groups. Order: (1) group A, generator
-first (`conformance/generate.go`: `hh[h]` bug, flags, spec string, plus every B decision
-that changes output: `o`/`z` rungs, `k` family, `hg`, `shorttime`, `rfc3339`, tolerant
-derived fields), regenerate the vectors and re-run the paper check; (2) apply B decisions
-to `contents/`, including the 1.0 rename; (3) C, D, E, F, G, H. One commit per group.
-`contents/` is normative; DESIGN.md and DECISIONS.md are brought in step afterwards.
+Where applying a recommended fix exposed a conflict, the fix was adjusted; each adjustment is
+listed under **Deviations from recommended fixes** below, with its reason. None changes a
+decision the author took.
+
+**Next action:** (1) the author reads the docx end to end; (2) PDF via `scripts/build.ps1`
+(needs Word); (3) move gotime to NITES 1.0; (4) design and run the guess-the-output study
+(R-20), then finalize NITES 1.0.
+
+### Deviations from recommended fixes
+
+| Finding | Recommended | Applied | Why |
+|---|---|---|---|
+| R-31 | validate the day against a leap year, but default the year to 1 | default year **0** (and week-year 0) | year 0 is a leap year in the proleptic, astronomical calendar the paper adopts, so one rule does both jobs; year 1 would let `02-29` resolve to a date that does not exist |
+| R-28 | compile error when two different tokens share a unit | **agreement rule**: both may appear; on input their values must agree | a compile error forbids harmless layouts such as `mmm (mm)`, and the agreement rule gives the same safety on input; the value never differs |
+| R-30 | `yyyy` reads an optional `-` and 4 or more digits | optional `-` and **exactly 4** digits; wider years still format | keeps `yyyymmdd` readable without an adjacency error; round trip is promised for −9999 to 9999 only |
+| R-37 | `vv` writes `Etc/GMT∓h` for whole-hour fixed offsets | `UTC` for UTC, extended offset for any other bare offset | `Etc/GMT` names invert the sign (`Etc/GMT-5` is +05:00), a trap the paper should not hand readers |
+| R-77 | compile error for a layout with no fields | adopted as **E8** | listed because it adds an error code the grammar chapter did not have |
+
+**Open concern (no decision needed now):** `kkkk` is the ISO week-year, a different quantity
+from `k`/`kk` on the same letter. It is documented as the fourth exception to the width rule.
+If readers stumble on it, the alternative is a separate letter (from the unassigned set).
 
 **Severity:** Blocker = two implementers diverge or cannot implement · High = would embarrass
 the paper or mislead a reader · Medium = a gap a careful implementer must guess at, or a
@@ -136,17 +149,17 @@ Taken in this order; each later item is easier once the earlier one is settled.
 
 | ID | Decision needed | Status |
 |---|---|---|
-| R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
-| R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
-| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
-| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
-| R-14 | Named layouts via a separate lookup, names case-insensitive | Decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
-| R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Decided: built-in; output = `iso`, input = full RFC 3339 grammar |
-| R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Decided: option 1 - variable-width number never followed by a number; `[]` does not separate |
-| R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
-| R-18 | `kitchen` matches Go (`5:09PM`) | Decided: renamed `shorttime` (`5:09 PM`); gotime may add `kitchen` as a library name |
-| R-19 | Migration chapter normative; gotime guide is product docs | Decided: earlier text was a draft; paper becomes NITES 1.0; changes chapter informative |
-| R-20 | Natural/intuitive: run the study, or call them design goals | Decided: design goals now; study as future work, results in a later revision |
+| R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Fixed; decided: (b) own it + porting table |
+| R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Fixed; decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
+| R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Fixed; decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
+| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Fixed; decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
+| R-14 | Named layouts via a separate lookup, names case-insensitive | Fixed; decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
+| R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Fixed; decided: built-in; output = `iso`, input = full RFC 3339 grammar |
+| R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Fixed; decided: option 1 - variable-width number never followed by a number; `[]` does not separate |
+| R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Fixed; decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
+| R-18 | `kitchen` matches Go (`5:09PM`) | Fixed; decided: renamed `shorttime` (`5:09 PM`); gotime may add `kitchen` as a library name |
+| R-19 | Migration chapter normative; gotime guide is product docs | Fixed; decided: earlier text was a draft; paper becomes NITES 1.0; changes chapter informative |
+| R-20 | Natural/intuitive: run the study, or call them design goals | Deferred (study); Decided: design goals now; study as future work, results in a later revision |
 
 **R-10 · High · the `hh:mm` hole.** `1.intro/00.intro.md:5`; `2.nites/00.claims.md:15–19`;
 `2.nites/01.axioms.md:22`.
