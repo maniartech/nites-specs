@@ -134,7 +134,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Decided: built-in; output = `iso`, input = full RFC 3339 grammar |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Decided: option 1 - variable-width number never followed by a number; `[]` does not separate |
-| R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Open |
+| R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
 | R-18 | `kitchen` matches Go (`5:09PM`) | Open |
 | R-19 | Migration chapter normative; gotime guide is product docs | Open |
 | R-20 | Natural/intuitive: run the study, or call them design goals | Open |
@@ -466,7 +466,28 @@ the workaround (`hub` is not available either; use `hu`). If the author wants th
 the only letter-preserving option is a modifier on `h` at rung 1, which conflicts with
 "a modifier replaces the last letter" at rung 1; the asymmetry is the cheaper choice.
 
-**Decision:** _pending_
+**Decision (2026-12-06): `hu` becomes `hg`; `g` is a new modifier, "greater range".**
+Proposed by the author. `hg` is the 24-hour hour, padded (`06`, `17`). `g` is a fifth
+modifier, legal only on `h` at rung 2. `u` now means uppercase everywhere, with no
+exception. Reserved-letters note: `g` carries the general meaning *greater range than the
+default*, so a future version MAY apply it elsewhere (expanded ISO 8601 years such as
+`+012026` are the one plausible case) without a new letter; nothing beyond `hg` is defined
+in this version. The two gaps stay and are documented as known asymmetries: there is no
+unpadded 24-hour form (`6:07`), because a modifier replaces the last letter and `h` has
+only one; and no blank-padded one, because a token carries at most one modifier.
+Reasoning: each modifier gets exactly one meaning, which removes the unlisted fourth
+exception to A3; the mnemonic "`u` = universal" was dropped because "universal time"
+means UTC, so `hu` invited the misreading "hour in UTC"; `hg` keeps `h` visible, so the
+layout still reads as an hour on sight (A1); a single-use modifier follows existing
+precedent (`c` only on fractions, `t` only on day, month and quarter). Alternatives
+rejected: keep `hu` (overloaded `u`, UTC confusion); `g` as its own letter (closes both
+gaps but `gg:ii` does not read as an hour). Cost: NITES 2.0 has no users yet, so only
+the paper changes. Knock-on edits: every `hu` in contents/ (rung table, Time table,
+modifiers table, axioms exception list, grammar EBNF `modifier`, named layouts `iso`,
+`isotime`, `isomilli`, `isonano`, `sql`, `compact`, `stamp`, `http`, `rfc3339`,
+migration and changes chapters, all examples), `generate.go` and vectors, DESIGN.md,
+DECISIONS.md (new DEC entry). 1.0 → 2.0 migration: 1.0 `hhh` → 2.0 `hg`. Status table:
+Decided.
 
 **R-18 · Medium · `kitchen`.** `2.nites/07.named-layouts.md:15`.
 *Problem.* The name is borrowed from Go, but Go's `Kitchen` is `3:04PM` with no space; the
