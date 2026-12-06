@@ -135,7 +135,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Decided: built-in; output = `iso`, input = full RFC 3339 grammar |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Decided: option 1 - variable-width number never followed by a number; `[]` does not separate |
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
-| R-18 | `kitchen` matches Go (`5:09PM`) | Open |
+| R-18 | `kitchen` matches Go (`5:09PM`) | Decided: renamed `shorttime` (`5:09 PM`); gotime may add `kitchen` as a library name |
 | R-19 | Migration chapter normative; gotime guide is product docs | Open |
 | R-20 | Natural/intuitive: run the study, or call them design goals | Open |
 
@@ -496,7 +496,20 @@ NITES entry gives `5:09 PM`.
 borrowed thing; the Go implementation is the reference one, and its users will expect the Go
 output.
 
-**Decision:** _pending_
+**Decision (2026-12-06): rename `kitchen` to `shorttime`, output `5:09 PM` (`h:ii aa`).**
+Not the recommendation above, which was revised after a cross-language check. gotime MAY
+add `kitchen` as its own library name meaning Go's `5:09PM` (R-14 allows library names
+that do not collide with specification names). Reasoning: NITES is a standard for every
+language and should not carry one language's folklore name; outside Go, a short clock
+time is written with a space (.NET `t`, Java short time, JavaScript, Apple and Windows
+clocks, style guides), so `5:09 PM` is what most developers expect, and the name now says
+what the entry is; Go users keep the familiar name through gotime with the output Go
+gives. Cross-language check of the rest of the registry (from memory; MUST be verified
+before citing): only `kitchen` conflicted. Two entries get one clarifying sentence each
+in 07.named-layouts.md: `unix` is epoch seconds, not Go's `UnixDate` string; `longdate`
+(`March 14, 2026`) matches Java's long date and omits the weekday that .NET's long date
+includes. Knock-on edits: 07.named-layouts.md, vectors, any mention of `kitchen` in
+contents/. Status table: Decided.
 
 **R-19 · Medium · which migration text is normative.** `1.intro/02.scope.md:29`;
 `3.conformance/02.migration.md:3`.
