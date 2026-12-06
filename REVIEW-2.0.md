@@ -130,7 +130,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-10 | The `hh:mm` pasted-pattern hole: compile rule, own it, or both | Decided: (b) own it + porting table |
 | R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
 | R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
-| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: outcome normative (error before input is read), API shape implementation-defined |
+| R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
@@ -328,6 +328,35 @@ contradiction is removed by amending two sentences: error 8 leaves the *compile*
 list and becomes a parse-side rule in 05.parsing.md, and the purpose chapter says every
 error about a layout's *shape* is raised when the layout is compiled. The `vv`
 conformance-level wording follows the same pattern. Status table: Decided.
+
+**Amendment (2026-12-06): principle P-1, "NITES never interferes".** Stated by the author:
+the specification defines what a layout *means*; how much of it a library supports, and
+through what API, is the implementer's decision. This supersedes "MUST NOT be parsed"
+above. Normative shape:
+- **Formatting and parsing are separate conformance classes.** An implementation MAY be a
+  formatter only, a parser only, or both, and conforms for the class it implements.
+- **"Format-only" becomes "parse support optional".** For `t`-modified tokens, `v` and
+  `vv`, an implementation MAY support parsing or not. One that does not MUST report an
+  error naming the token no later than the first parse attempt, before input is consumed,
+  and MUST NOT silently skip the token.
+- **Guardrail, same as R-12: support may differ, values may not.** If ordinals are parsed,
+  `14th` reads as 14. If `v` is parsed, the abbreviation is read as text and MUST NOT be
+  the source of the offset, because `IST` is India, Israel and Ireland; the offset comes
+  from `z`/`o`/`vv`, or from the default or the parse-in-location variant. So for one
+  input and layout, conforming implementations return the same instant or an error, never
+  two different instants.
+- **Implementations MUST document** which class they implement, which optional tokens they
+  parse, and their R-12 default.
+- R-12's default (tolerant or strict) stays fully open: no SHOULD.
+Reasoning: languages and runtimes differ (some ship no time-zone database, some want a
+formatter in a few kilobytes, some can parse ordinals cheaply); a standard that forbids
+what a library can do correctly, or demands what it cannot, gets ignored. The standard's
+value is that a layout means one thing everywhere, and the guardrail preserves exactly
+that. Knock-on edits: 02.specifiers.md (`v` and `t` rows say "parse support optional"),
+04.grammar.md (error 8 leaves the compile list), 05.parsing.md (new sub-section "Optional
+parse support"), 01.axioms.md:44 (drop the format-only example), 00.conformance.md
+(conformance classes replace the single `vv` paragraph; vectors tagged by class and
+`accept_or_error`), 01.changes.md:28.
 
 **R-14 · Blocker · named-layout selection.** `2.nites/07.named-layouts.md`;
 `1.intro/01.purpose.md:27`.
