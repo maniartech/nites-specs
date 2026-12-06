@@ -23,13 +23,19 @@ identity too loose for two implementers to agree.
 
 ## ▶ RESUME HERE
 
-**State (2026-11-04):** 78 findings recorded with a recommended fix each. Nothing is fixed
-yet. Group B needs the author's decision on each item; A is mechanical; C–H follow.
+**State (2026-12-06):** Group B is **closed**: all eleven decisions (R-10 to R-20) are
+recorded with reasoning under each item's **Decision** line. Two cross-cutting outcomes
+affect every later fix: principle **P-1, "NITES never interferes"** (under R-13: the paper
+fixes meaning; API, parse support and conformance class belong to implementers, and values
+never differ), and **R-19: this paper is NITES 1.0**, the earlier text being "the 2024
+draft". Nothing in `contents/` is edited yet.
 
-**Next action:** take the author through group B one item at a time, in the order listed,
-starting with R-10. Then fix A (generator first, regenerate the vectors, re-run the paper
-check), then C, D, E, F, G, H. One commit per decision or per group. `contents/` is
-normative; DESIGN.md may lag.
+**Next action:** apply the decisions and fix the other groups. Order: (1) group A, generator
+first (`conformance/generate.go`: `hh[h]` bug, flags, spec string, plus every B decision
+that changes output: `o`/`z` rungs, `k` family, `hg`, `shorttime`, `rfc3339`, tolerant
+derived fields), regenerate the vectors and re-run the paper check; (2) apply B decisions
+to `contents/`, including the 1.0 rename; (3) C, D, E, F, G, H. One commit per group.
+`contents/` is normative; DESIGN.md and DECISIONS.md are brought in step afterwards.
 
 **Severity:** Blocker = two implementers diverge or cannot implement · High = would embarrass
 the paper or mislead a reader · Medium = a gap a careful implementer must guess at, or a
@@ -137,7 +143,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Decided: `hu` renamed `hg`; `g` modifier = greater range, legal only on `h` |
 | R-18 | `kitchen` matches Go (`5:09PM`) | Decided: renamed `shorttime` (`5:09 PM`); gotime may add `kitchen` as a library name |
 | R-19 | Migration chapter normative; gotime guide is product docs | Decided: earlier text was a draft; paper becomes NITES 1.0; changes chapter informative |
-| R-20 | Natural/intuitive: run the study, or call them design goals | Open |
+| R-20 | Natural/intuitive: run the study, or call them design goals | Decided: design goals now; study as future work, results in a later revision |
 
 **R-10 · High · the `hh:mm` hole.** `1.intro/00.intro.md:5`; `2.nites/00.claims.md:15–19`;
 `2.nites/01.axioms.md:22`.
@@ -551,7 +557,18 @@ exists, recast *natural* and *intuitive* as design goals with stated predictions
 test it never runs invites the obvious objection; a paper that reports even a small study
 closes it.
 
-**Decision:** _pending_
+**Decision (2026-12-06): option C, honest wording now, study later.** The paper calls
+*natural* and *intuitive* **design goals**, each with a stated, checkable prediction, and
+stops calling them testable or proven. *Hackable* stays a claim backed by the defined
+rules and the conformance suite. The "guess the layout" study is named as planned future
+work with its protocol (about ten target formats; NITES vs strftime, Go and Java; 20-30
+developers; first-try success without docs, then again after one worked example, the
+second round measuring hackability). Results are added in a later revision. Reasoning: a
+paper that promises a test it never runs invites the obvious objection; recasting the two
+claims costs a few sentences and does not block publishing; reporting even a small study
+later would give NITES measured evidence no other layout language has. Edits:
+00.claims.md, 00.intro.md (abstract), 01.purpose.md, and a "Future work" section; DECISIONS.md
+Open #3 points here. Status table: Decided.
 
 ---
 
