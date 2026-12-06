@@ -133,7 +133,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
 | R-14 | Named layouts via a separate lookup, names case-insensitive | Decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Decided: built-in; output = `iso`, input = full RFC 3339 grammar |
-| R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
+| R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Decided: keep current rule; designer's responsibility; round-trip promise narrowed |
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Open |
 | R-18 | `kitchen` matches Go (`5:09PM`) | Open |
 | R-19 | Migration chapter normative; gotime guide is product docs | Open |
@@ -434,7 +434,26 @@ nothing, so the output is still adjacent). `vv` is not a digit token but may con
 so `vv` followed by `z`/`o` is also rejected. Reasoning: the rule must guarantee that greedy
 one-pass parsing round-trips, so it must be stated in terms of what the parser sees.
 
-**Decision:** _pending_
+**Decision (2026-12-06): option 3, keep the current rule and document the limit.** Not the
+recommendation above. Compile error 7 stays as written: two *variable-width* numeric
+fields with nothing between them are an error (`md`). A variable-width field followed by a
+fixed-width one (`dmm`) stays legal; it formats correctly but may not parse back (`103` for
+1 March). Reasoning (author): ambiguity in glued digits is open-ended; closing one case
+exposes the next, and a language cannot protect against every layout a designer can write.
+NITES catches the one case that is ambiguous by construction and makes the layout
+designer responsible for the rest. Consequences recorded for the apply phase:
+- **The round-trip promise is narrowed.** 05.parsing.md states it for layouts in which
+  every variable-width numeric field is followed by a non-digit or by the end of the
+  layout; the claims chapter is checked for any "always round-trips" wording.
+- **The variable-width set is listed** so error 7 is checkable: every rung-1 numeric
+  token except `q` and `w` (always one digit), `k`, `b`-modified tokens, `ffc`, and `yyyy`
+  for years outside 0-9999. `q`, `w`, `kk` and every rung-2+ numeric token are fixed.
+- **`[]` does not separate.** It emits nothing, so `m[]d` prints the same `712` as `md` and
+  is the same error. `[]` keeps its documented role of splitting same-letter runs
+  (`mm[]m`, `kkkk[]kk`).
+- **An authoring note** in the grammar chapter tells designers to put a separator after a
+  variable-width field, with `dmm` as the example.
+Status table: Decided.
 
 **R-17 · High · `hu` and the missing unpadded 24-hour form.** `2.nites/02.specifiers.md:38,83,125`;
 `2.nites/01.axioms.md:46`.
