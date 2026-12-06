@@ -131,7 +131,7 @@ Taken in this order; each later item is easier once the earlier one is settled.
 | R-11 | Migration: list `w`/`ww`, `o`, `z` as silent changes; gotime warning | Decided: list all four; `z` kept; `o`/`z` rungs swapped; new `k` week family |
 | R-12 | Which tokens parse: `q`/`w` family as derived checks; `m` names determine | Decided: parseable; tolerant vs strict is implementation-defined (value never differs); lone quarter sets month |
 | R-13 | `Compile` without a parse mode: format-only error at first `Parse` | Decided: principle P-1 - meaning normative; API, parse support and conformance class are the implementer's; values never differ |
-| R-14 | Named layouts via a separate lookup, names case-insensitive | Open |
+| R-14 | Named layouts via a separate lookup, names case-insensitive | Decided: names used independently, never inside a layout; unique, case-insensitive, aliases included |
 | R-15 | `rfc3339`: intrinsic, not an alias of `iso` | Open |
 | R-16 | Adjacency rule restated in terms of digit-consuming tokens; `[]` does not separate | Open |
 | R-17 | `hu` as exception 4 with its mnemonic; unpadded 24-hour form absent, documented | Open |
@@ -371,7 +371,26 @@ a sigil such as `@iso` inside layout strings would make `@` the first special no
 character and break "every non-letter is literal"; a separate lookup keeps the layout
 language untouched.
 
-**Decision:** _pending_
+**Decision (2026-12-06): names are used on their own, never inside a layout string, and
+names are unique.**
+- **Independent use.** A named layout is selected by its name alone. A name is never
+  embedded in, combined with, or recognised inside a layout string, and a layout string is
+  never looked up as a name. So `iso` given as a layout string is minute, second, offset
+  (`926+0530`); `iso` given as a name is the registry entry. There is no sigil and no
+  "names win" rule. How a library exposes the selection (a function, constants, an enum) is
+  the implementer's choice (P-1).
+- **Unique.** Within the registry no two entries share a name, compared case-insensitively
+  (A2), and this includes aliases: an alias is one more name for exactly one entry. An
+  implementation MAY add its own names; they MUST NOT redefine or collide with a name
+  defined by the specification. An unknown name is an error, never a fallback to
+  interpreting the string as a layout.
+Reasoning: a string that can be read two ways is the ambiguity NITES exists to remove; a
+sigil such as `@iso` would make `@` the first special non-letter and break "every
+non-letter is literal"; letting names win would let a future registry addition silently
+change the meaning of an existing layout string. Uniqueness is what makes a name portable:
+`iso` must mean the same entry in every library. Edits: 07.named-layouts.md gains a
+"Selecting a named layout" section with these rules; 01.purpose.md:27 reworded. Status
+table: Decided.
 
 **R-15 · High · `rfc3339` alias.** `2.nites/07.named-layouts.md:26`.
 *Problem.* `rfc3339` as an alias of `iso` rejects valid RFC 3339 input: optional fractional
