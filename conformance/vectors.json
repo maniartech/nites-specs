@@ -1,539 +1,1929 @@
 {
-  "spec": "NITES 2.0-draft",
-  "reference_instant": "2026-03-14T17:09:26.535897932+05:30",
-  "zone": "Asia/Kolkata",
-  "reference_instant_utc": "2026-03-14T11:39:26.535897932Z",
-  "specifiers": [
+  "spec": "NITES 1.0 Draft (December 2026)",
+  "schema": 2,
+  "instants": {
+    "lmt": {
+      "local": "1850-01-01T12:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "1850-01-01T06:06:32Z"
+    },
+    "march1": {
+      "local": "2026-03-01T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-02-28T18:30:00Z"
+    },
+    "march11": {
+      "local": "2026-03-11T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-10T18:30:00Z"
+    },
+    "march12": {
+      "local": "2026-03-12T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-11T18:30:00Z"
+    },
+    "march13": {
+      "local": "2026-03-13T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-12T18:30:00Z"
+    },
+    "march2": {
+      "local": "2026-03-02T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-01T18:30:00Z"
+    },
+    "march21": {
+      "local": "2026-03-21T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-20T18:30:00Z"
+    },
+    "march22": {
+      "local": "2026-03-22T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-21T18:30:00Z"
+    },
+    "march23": {
+      "local": "2026-03-23T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-22T18:30:00Z"
+    },
+    "march3": {
+      "local": "2026-03-03T00:00:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-02T18:30:00Z"
+    },
+    "nanos0": {
+      "local": "2026-03-14T17:09:26",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T11:39:26Z"
+    },
+    "nanos120000000": {
+      "local": "2026-03-14T17:09:26.12",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T11:39:26.12Z"
+    },
+    "nanos500000000": {
+      "local": "2026-03-14T17:09:26.5",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T11:39:26.5Z"
+    },
+    "nanos535897932": {
+      "local": "2026-03-14T17:09:26.535897932",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T11:39:26.535897932Z"
+    },
+    "noon": {
+      "local": "2026-03-14T12:05:00",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T06:35:00Z"
+    },
+    "primary": {
+      "local": "2026-03-14T17:09:26.535897932",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-03-14T11:39:26.535897932Z"
+    },
+    "secondary": {
+      "local": "2026-02-05T06:07:08",
+      "zone": "Asia/Kolkata",
+      "utc": "2026-02-05T00:37:08Z"
+    },
+    "stjohns": {
+      "local": "2026-01-15T09:00:00",
+      "zone": "America/St_Johns",
+      "utc": "2026-01-15T12:30:00Z"
+    },
+    "utc": {
+      "local": "2026-12-31T00:05:09.12",
+      "zone": "UTC",
+      "utc": "2026-12-31T00:05:09.12Z"
+    },
+    "week-2021-01-03": {
+      "local": "2021-01-03T00:00:00",
+      "zone": "UTC",
+      "utc": "2021-01-03T00:00:00Z"
+    },
+    "week-2024-12-30": {
+      "local": "2024-12-30T00:00:00",
+      "zone": "UTC",
+      "utc": "2024-12-30T00:00:00Z"
+    },
+    "week-2025-12-30": {
+      "local": "2025-12-30T00:00:00",
+      "zone": "UTC",
+      "utc": "2025-12-30T00:00:00Z"
+    },
+    "week-2027-01-01": {
+      "local": "2027-01-01T00:00:00",
+      "zone": "UTC",
+      "utc": "2027-01-01T00:00:00Z"
+    },
+    "year-5": {
+      "local": "-0005-03-14T00:00:00",
+      "zone": "UTC",
+      "utc": "-0005-03-14T00:00:00Z"
+    },
+    "year0": {
+      "local": "0000-03-14T00:00:00",
+      "zone": "UTC",
+      "utc": "0000-03-14T00:00:00Z"
+    },
+    "year12026": {
+      "local": "12026-03-14T00:00:00",
+      "zone": "UTC",
+      "utc": "12026-03-14T00:00:00Z"
+    },
+    "year999": {
+      "local": "0999-03-14T00:00:00",
+      "zone": "UTC",
+      "utc": "0999-03-14T00:00:00Z"
+    }
+  },
+  "format": [
     {
-      "token": "yy",
-      "expected": "26",
-      "note": "2 digits; width 1 and 3 are errors"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "yy",
+      "expected": "26"
     },
     {
-      "token": "yyyy",
-      "expected": "2026",
-      "note": "year padded to 4"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "yyyy",
+      "expected": "2026"
     },
     {
-      "token": "q",
-      "expected": "1",
-      "note": "quarter; derived field",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "q",
+      "expected": "1"
     },
     {
-      "token": "qq",
-      "expected": "01",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qq",
+      "expected": "01"
     },
     {
-      "token": "qqq",
-      "expected": "Q1",
-      "note": "short name",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qqq",
+      "expected": "Q1"
     },
     {
-      "token": "qqqq",
-      "expected": "1st quarter",
-      "note": "full name, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qqqq",
+      "expected": "1st quarter"
     },
     {
-      "token": "m",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "m",
       "expected": "3"
     },
     {
-      "token": "mm",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mm",
       "expected": "03"
     },
     {
-      "token": "mmm",
-      "expected": "Mar",
-      "note": "short name, en-US"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mmm",
+      "expected": "Mar"
     },
     {
-      "token": "mmmm",
-      "expected": "March",
-      "note": "full name, en-US"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mmmm",
+      "expected": "March"
     },
     {
-      "token": "d",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "d",
       "expected": "14"
     },
     {
-      "token": "dd",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "dd",
       "expected": "14"
     },
     {
-      "token": "j",
-      "expected": "73",
-      "note": "day of year"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "j",
+      "expected": "73"
     },
     {
-      "token": "jjj",
-      "expected": "073",
-      "note": "day of year padded to 3"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "jjj",
+      "expected": "073"
     },
     {
-      "token": "w",
-      "expected": "6",
-      "note": "weekday number, ISO 1=Monday",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "w",
+      "expected": "6"
     },
     {
-      "token": "ww",
-      "expected": "06",
-      "note": "weekday number, padded",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ww",
+      "expected": "06"
     },
     {
-      "token": "www",
-      "expected": "Sat",
-      "note": "weekday short name, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "www",
+      "expected": "Sat"
     },
     {
-      "token": "wwww",
-      "expected": "Saturday",
-      "note": "weekday full name, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "wwww",
+      "expected": "Saturday"
     },
     {
-      "token": "h",
-      "expected": "5",
-      "note": "12-hour clock, unpadded"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "k",
+      "expected": "11"
     },
     {
-      "token": "hh",
-      "expected": "05",
-      "note": "12-hour clock, padded"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "kk",
+      "expected": "11"
     },
     {
-      "token": "hu",
-      "expected": "17",
-      "note": "24-hour clock"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "kkkk",
+      "expected": "2026"
     },
     {
-      "token": "i",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "h",
+      "expected": "5"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "hh",
+      "expected": "05"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "hg",
+      "expected": "17"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "i",
       "expected": "9"
     },
     {
-      "token": "ii",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ii",
       "expected": "09"
     },
     {
-      "token": "s",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "s",
       "expected": "26"
     },
     {
-      "token": "ss",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ss",
       "expected": "26"
     },
     {
-      "token": "aa",
-      "expected": "PM",
-      "note": "am/pm marker, uppercase as in 1.0; reads any case"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "f",
+      "expected": "5"
     },
     {
-      "token": "z",
-      "expected": "+05:30",
-      "note": "Z only when the offset is exactly zero"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ff",
+      "expected": "53"
     },
     {
-      "token": "zz",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "fff",
+      "expected": "535"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ffffff",
+      "expected": "535897"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "fffffffff",
+      "expected": "535897932"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "aa",
+      "expected": "PM"
+    },
+    {
+      "group": "primary",
+      "instant": "primary",
+      "layout": "z",
       "expected": "+0530"
     },
     {
-      "token": "o",
-      "expected": "+05:30",
-      "note": "never emits Z"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "zz",
+      "expected": "+05:30"
     },
     {
-      "token": "oo",
+      "group": "primary",
+      "instant": "primary",
+      "layout": "o",
       "expected": "+0530"
     },
     {
-      "token": "v",
-      "expected": "IST",
-      "note": "zone abbreviation",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "oo",
+      "expected": "+05:30"
     },
     {
-      "token": "vv",
-      "expected": "Asia/Kolkata",
-      "note": "IANA identifier"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "v",
+      "expected": "IST"
     },
     {
-      "token": "qb",
-      "expected": " 1",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "vv",
+      "expected": "Asia/Kolkata"
     },
     {
-      "token": "mb",
-      "expected": " 3",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qb",
+      "expected": " 1"
     },
     {
-      "token": "db",
-      "expected": "14",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mb",
+      "expected": " 3"
     },
     {
-      "token": "wb",
-      "expected": " 6",
-      "note": "blank-pad",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "db",
+      "expected": "14"
     },
     {
-      "token": "jjb",
-      "expected": " 73",
-      "note": "blank-pad at rung 3"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "wb",
+      "expected": " 6"
     },
     {
-      "token": "hb",
-      "expected": " 5",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "kb",
+      "expected": "11"
     },
     {
-      "token": "ib",
-      "expected": " 9",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "jjb",
+      "expected": " 73"
     },
     {
-      "token": "sb",
-      "expected": "26",
-      "note": "blank-pad"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "hb",
+      "expected": " 5"
     },
     {
-      "token": "dt",
-      "expected": "14th",
-      "note": "ordinal, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ib",
+      "expected": " 9"
     },
     {
-      "token": "mt",
-      "expected": "3rd",
-      "note": "ordinal, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "sb",
+      "expected": "26"
     },
     {
-      "token": "qt",
-      "expected": "1st",
-      "note": "ordinal, en-US",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "dt",
+      "expected": "14th"
     },
     {
-      "token": "mmu",
-      "expected": "MAR",
-      "note": "uppercase rung 3"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mt",
+      "expected": "3rd"
     },
     {
-      "token": "mmmu",
-      "expected": "MARCH",
-      "note": "uppercase rung 4"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qt",
+      "expected": "1st"
     },
     {
-      "token": "wwu",
-      "expected": "SAT",
-      "note": "uppercase rung 3",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mmu",
+      "expected": "MAR"
     },
     {
-      "token": "wwwu",
-      "expected": "SATURDAY",
-      "note": "uppercase rung 4",
-      "format_only": true
+      "group": "primary",
+      "instant": "primary",
+      "layout": "mmmu",
+      "expected": "MARCH"
     },
     {
-      "token": "f",
-      "expected": "5",
-      "note": "1 fractional digits"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "wwu",
+      "expected": "SAT"
     },
     {
-      "token": "ff",
-      "expected": "53",
-      "note": "2 fractional digits"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "wwwu",
+      "expected": "SATURDAY"
     },
     {
-      "token": "fff",
-      "expected": "535",
-      "note": "3 fractional digits"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "qqqu",
+      "expected": "1ST QUARTER"
     },
     {
-      "token": "ffffff",
-      "expected": "535897",
-      "note": "6 fractional digits"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "fc",
+      "expected": "53"
     },
     {
-      "token": "fffffffff",
-      "expected": "535897932",
-      "note": "9 fractional digits"
+      "group": "primary",
+      "instant": "primary",
+      "layout": "ffc",
+      "expected": "535"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "d",
+      "expected": "5"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "dd",
+      "expected": "05"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "db",
+      "expected": " 5"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "q",
+      "expected": "1"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "qq",
+      "expected": "01"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "qb",
+      "expected": " 1"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "m",
+      "expected": "2"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "mm",
+      "expected": "02"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "mb",
+      "expected": " 2"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "h",
+      "expected": "6"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "hh",
+      "expected": "06"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "hb",
+      "expected": " 6"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "hg",
+      "expected": "06"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "i",
+      "expected": "7"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "ii",
+      "expected": "07"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "ib",
+      "expected": " 7"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "s",
+      "expected": "8"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "ss",
+      "expected": "08"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "sb",
+      "expected": " 8"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "w",
+      "expected": "4"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "ww",
+      "expected": "04"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "wb",
+      "expected": " 4"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "j",
+      "expected": "36"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "jjj",
+      "expected": "036"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "jjb",
+      "expected": " 36"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "k",
+      "expected": "6"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "kk",
+      "expected": "06"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "kb",
+      "expected": " 6"
+    },
+    {
+      "group": "secondary",
+      "instant": "secondary",
+      "layout": "aa",
+      "expected": "AM"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "z",
+      "expected": "Z"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "zz",
+      "expected": "Z"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "o",
+      "expected": "+0000"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "oo",
+      "expected": "+00:00"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "v",
+      "expected": "UTC"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "vv",
+      "expected": "UTC"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "h",
+      "expected": "12"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "hh",
+      "expected": "12"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "hg",
+      "expected": "00"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "aa",
+      "expected": "AM"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "d",
+      "expected": "31"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "j",
+      "expected": "365"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "jjj",
+      "expected": "365"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "w",
+      "expected": "4"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "k",
+      "expected": "53"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "kk",
+      "expected": "53"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "kkkk",
+      "expected": "2026"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "fff",
+      "expected": "120"
+    },
+    {
+      "group": "utc",
+      "instant": "utc",
+      "layout": "ffc",
+      "expected": "12"
+    },
+    {
+      "group": "edge",
+      "instant": "noon",
+      "layout": "h",
+      "expected": "12"
+    },
+    {
+      "group": "edge",
+      "instant": "noon",
+      "layout": "hh",
+      "expected": "12"
+    },
+    {
+      "group": "edge",
+      "instant": "noon",
+      "layout": "hg",
+      "expected": "12"
+    },
+    {
+      "group": "edge",
+      "instant": "noon",
+      "layout": "aa",
+      "expected": "PM"
+    },
+    {
+      "group": "edge",
+      "instant": "year999",
+      "layout": "yy",
+      "expected": "99"
+    },
+    {
+      "group": "edge",
+      "instant": "year999",
+      "layout": "yyyy",
+      "expected": "0999"
+    },
+    {
+      "group": "edge",
+      "instant": "year0",
+      "layout": "yyyy",
+      "expected": "0000"
+    },
+    {
+      "group": "edge",
+      "instant": "year0",
+      "layout": "j",
+      "expected": "74"
+    },
+    {
+      "group": "edge",
+      "instant": "year-5",
+      "layout": "yyyy",
+      "expected": "-0005"
+    },
+    {
+      "group": "edge",
+      "instant": "year12026",
+      "layout": "yyyy",
+      "expected": "12026"
+    },
+    {
+      "group": "edge",
+      "instant": "stjohns",
+      "layout": "z",
+      "expected": "-0330"
+    },
+    {
+      "group": "edge",
+      "instant": "stjohns",
+      "layout": "zz",
+      "expected": "-03:30"
+    },
+    {
+      "group": "edge",
+      "instant": "stjohns",
+      "layout": "o",
+      "expected": "-0330"
+    },
+    {
+      "group": "edge",
+      "instant": "stjohns",
+      "layout": "oo",
+      "expected": "-03:30"
+    },
+    {
+      "group": "edge",
+      "instant": "stjohns",
+      "layout": "v",
+      "expected": "NST"
+    },
+    {
+      "group": "edge",
+      "instant": "lmt",
+      "layout": "z",
+      "expected": "+0553"
+    },
+    {
+      "group": "edge",
+      "instant": "lmt",
+      "layout": "zz",
+      "expected": "+05:53"
+    },
+    {
+      "group": "edge",
+      "instant": "lmt",
+      "layout": "v",
+      "expected": "LMT"
+    },
+    {
+      "group": "edge",
+      "instant": "march1",
+      "layout": "dt",
+      "expected": "1st"
+    },
+    {
+      "group": "edge",
+      "instant": "march2",
+      "layout": "dt",
+      "expected": "2nd"
+    },
+    {
+      "group": "edge",
+      "instant": "march3",
+      "layout": "dt",
+      "expected": "3rd"
+    },
+    {
+      "group": "edge",
+      "instant": "march11",
+      "layout": "dt",
+      "expected": "11th"
+    },
+    {
+      "group": "edge",
+      "instant": "march12",
+      "layout": "dt",
+      "expected": "12th"
+    },
+    {
+      "group": "edge",
+      "instant": "march13",
+      "layout": "dt",
+      "expected": "13th"
+    },
+    {
+      "group": "edge",
+      "instant": "march21",
+      "layout": "dt",
+      "expected": "21st"
+    },
+    {
+      "group": "edge",
+      "instant": "march22",
+      "layout": "dt",
+      "expected": "22nd"
+    },
+    {
+      "group": "edge",
+      "instant": "march23",
+      "layout": "dt",
+      "expected": "23rd"
+    },
+    {
+      "group": "week",
+      "instant": "week-2024-12-30",
+      "layout": "kkkk-[W]kk-w",
+      "expected": "2025-W01-1",
+      "note": "ISO week date"
+    },
+    {
+      "group": "week",
+      "instant": "week-2024-12-30",
+      "layout": "yyyy-mm-dd",
+      "expected": "2024-12-30",
+      "note": "the calendar date beside it"
+    },
+    {
+      "group": "week",
+      "instant": "week-2025-12-30",
+      "layout": "kkkk-[W]kk-w",
+      "expected": "2026-W01-2",
+      "note": "ISO week date"
+    },
+    {
+      "group": "week",
+      "instant": "week-2025-12-30",
+      "layout": "yyyy-mm-dd",
+      "expected": "2025-12-30",
+      "note": "the calendar date beside it"
+    },
+    {
+      "group": "week",
+      "instant": "week-2027-01-01",
+      "layout": "kkkk-[W]kk-w",
+      "expected": "2026-W53-5",
+      "note": "ISO week date"
+    },
+    {
+      "group": "week",
+      "instant": "week-2027-01-01",
+      "layout": "yyyy-mm-dd",
+      "expected": "2027-01-01",
+      "note": "the calendar date beside it"
+    },
+    {
+      "group": "week",
+      "instant": "week-2021-01-03",
+      "layout": "kkkk-[W]kk-w",
+      "expected": "2020-W53-7",
+      "note": "ISO week date"
+    },
+    {
+      "group": "week",
+      "instant": "week-2021-01-03",
+      "layout": "yyyy-mm-dd",
+      "expected": "2021-01-03",
+      "note": "the calendar date beside it"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos535897932",
+      "layout": "ss.ffffffffc",
+      "expected": "26.535897932",
+      "note": "nothing to trim"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos500000000",
+      "layout": "ss.ffffffffc",
+      "expected": "26.5",
+      "note": "trims to a single digit"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos120000000",
+      "layout": "ss.ffc",
+      "expected": "26.12",
+      "note": "trims within the requested width"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos120000000",
+      "layout": "ss.fff",
+      "expected": "26.120",
+      "note": "without c, the width is exact"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos0",
+      "layout": "ss.ffffffffc",
+      "expected": "26.0",
+      "note": "never trims below one digit, so no dangling dot"
+    },
+    {
+      "group": "fraction",
+      "instant": "nanos0",
+      "layout": "ss.fff",
+      "expected": "26.000",
+      "note": "without c, zeros are kept"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "[[yyyy-mm-dd hg:ii:ss]]",
+      "expected": "[2026-03-14 17:09:26]",
+      "note": "doubled brackets emit literal brackets"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "[[]]yyyy",
+      "expected": "[]2026",
+      "note": "doubled brackets with nothing between them"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "wwww['s]",
+      "expected": "Saturday's",
+      "note": "the apostrophe is a non-letter"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "hh[h] ii[m]",
+      "expected": "05h 09m",
+      "note": "single letters as text; hh is the 12-hour clock"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "yyyy-mm-dd 00:00",
+      "expected": "2026-03-14 00:00",
+      "note": "digits are always literal"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "[a]]b]yyyy",
+      "expected": "a]b2026",
+      "note": "inside a bracketed literal, ]] is a literal ]"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "[a[b]yyyy",
+      "expected": "a[b2026",
+      "note": "inside a bracketed literal, [ needs no escaping"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "[Week ]k",
+      "expected": "Week 11",
+      "note": "a word as text"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "YYYY-MM-DD",
+      "expected": "2026-03-14",
+      "note": "case is never semantic"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "yyyy-mm-dd[t]hg:ii",
+      "expected": "2026-03-14t17:09",
+      "note": "literal text keeps its case on output"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "mm[]m",
+      "expected": "033",
+      "note": "[] separates two runs of one letter"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "www, dd mmm yyyy hg:ii:ss [GMT]",
+      "expected": "Sat, 14 Mar 2026 17:09:26 GMT",
+      "note": "the label is text; nothing converts the instant"
+    },
+    {
+      "group": "literal",
+      "instant": "primary",
+      "layout": "wwww, d mmmm yyyy",
+      "expected": "Saturday, 14 March 2026"
+    }
+  ],
+  "format_errors": [
+    {
+      "instant": "year-5",
+      "layout": "yy",
+      "code": "P2",
+      "note": "yy cannot represent a negative year"
     }
   ],
   "named_layouts": [
     {
       "name": "iso",
-      "definition": "yyyy-mm-dd[T]hu:ii:ssz",
-      "expected": "2026-03-14T17:09:26+05:30"
+      "definition": "yyyy-mm-dd[T]hg:ii:sszz",
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03-14T17:09:26+05:30",
+        "utc": "2026-12-31T00:05:09Z"
+      }
     },
     {
       "name": "isodate",
       "definition": "yyyy-mm-dd",
-      "expected": "2026-03-14"
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03-14",
+        "utc": "2026-12-31"
+      }
     },
     {
       "name": "isotime",
-      "definition": "hu:ii:ss",
-      "expected": "17:09:26"
+      "definition": "hg:ii:ss",
+      "intrinsic": false,
+      "expected": {
+        "primary": "17:09:26",
+        "utc": "00:05:09"
+      }
     },
     {
       "name": "isomilli",
-      "definition": "yyyy-mm-dd[T]hu:ii:ss.fffz",
-      "expected": "2026-03-14T17:09:26.535+05:30"
+      "definition": "yyyy-mm-dd[T]hg:ii:ss.fffzz",
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03-14T17:09:26.535+05:30",
+        "utc": "2026-12-31T00:05:09.120Z"
+      }
     },
     {
       "name": "isonano",
-      "definition": "yyyy-mm-dd[T]hu:ii:ss.fffffffffz",
-      "expected": "2026-03-14T17:09:26.535897932+05:30"
+      "definition": "yyyy-mm-dd[T]hg:ii:ss.fffffffffzz",
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03-14T17:09:26.535897932+05:30",
+        "utc": "2026-12-31T00:05:09.120000000Z"
+      }
     },
     {
-      "name": "sql",
-      "definition": "yyyy-mm-dd hu:ii:ss",
-      "expected": "2026-03-14 17:09:26"
-    },
-    {
-      "name": "compact",
-      "definition": "yyyymmddhuiiss",
-      "expected": "20260314170926"
-    },
-    {
-      "name": "http",
-      "definition": "www, dd mmm yyyy hu:ii:ss [GMT]",
-      "expected": "Sat, 14 Mar 2026 11:39:26 GMT"
-    },
-    {
-      "name": "kitchen",
-      "definition": "h:ii aa",
-      "expected": "5:09 PM"
-    },
-    {
-      "name": "stamp",
-      "definition": "mmm db hu:ii:ss",
-      "expected": "Mar 14 17:09:26"
-    },
-    {
-      "name": "longdate",
-      "definition": "mmmm d, yyyy",
-      "expected": "March 14, 2026"
+      "name": "isoweekdate",
+      "definition": "kkkk-[W]kk-w",
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-W11-6",
+        "utc": "2026-W53-4"
+      }
     },
     {
       "name": "ordinaldate",
       "definition": "yyyy-jjj",
-      "expected": "2026-073"
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-073",
+        "utc": "2026-365"
+      }
     },
     {
       "name": "monthyear",
       "definition": "yyyy-mm",
-      "expected": "2026-03"
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03",
+        "utc": "2026-12"
+      }
     },
     {
-      "name": "isoweekdate",
+      "name": "sql",
+      "definition": "yyyy-mm-dd hg:ii:ss",
+      "intrinsic": false,
+      "expected": {
+        "primary": "2026-03-14 17:09:26",
+        "utc": "2026-12-31 00:05:09"
+      }
+    },
+    {
+      "name": "compact",
+      "definition": "yyyymmddhgiiss",
+      "intrinsic": false,
+      "expected": {
+        "primary": "20260314170926",
+        "utc": "20261231000509"
+      }
+    },
+    {
+      "name": "shorttime",
+      "definition": "h:ii aa",
+      "intrinsic": false,
+      "expected": {
+        "primary": "5:09 PM",
+        "utc": "12:05 AM"
+      }
+    },
+    {
+      "name": "stamp",
+      "definition": "mmm db hg:ii:ss",
+      "intrinsic": false,
+      "expected": {
+        "primary": "Mar 14 17:09:26",
+        "utc": "Dec 31 00:05:09"
+      }
+    },
+    {
+      "name": "longdate",
+      "definition": "mmmm d, yyyy",
+      "intrinsic": false,
+      "expected": {
+        "primary": "March 14, 2026",
+        "utc": "December 31, 2026"
+      }
+    },
+    {
+      "name": "rfc3339",
       "definition": "",
-      "expected": "2026-W11-6",
-      "intrinsic": true
+      "intrinsic": true,
+      "expected": {
+        "primary": "2026-03-14T17:09:26+05:30",
+        "utc": "2026-12-31T00:05:09Z"
+      }
+    },
+    {
+      "name": "http",
+      "definition": "",
+      "intrinsic": true,
+      "expected": {
+        "primary": "Sat, 14 Mar 2026 11:39:26 GMT",
+        "utc": "Thu, 31 Dec 2026 00:05:09 GMT"
+      }
     },
     {
       "name": "unix",
       "definition": "",
-      "expected": "1773488366",
-      "intrinsic": true
+      "intrinsic": true,
+      "expected": {
+        "primary": "1773488366",
+        "utc": "1798675509"
+      }
     },
     {
       "name": "epochmilli",
       "definition": "",
-      "expected": "1773488366535",
-      "intrinsic": true
+      "intrinsic": true,
+      "expected": {
+        "primary": "1773488366535",
+        "utc": "1798675509120"
+      }
     }
   ],
-  "escaping_examples": [
+  "aliases": {
+    "datetime": "sql",
+    "epoch": "unix"
+  },
+  "parse": [
     {
-      "layout": "[[yyyy-mm-dd hu:ii:ss]]",
-      "expected": "[2026-03-14 17:09:26]",
-      "note": "doubled brackets emit literal brackets -- the common log-timestamp shape"
+      "layout": "yyyy-mm-dd",
+      "input": "2026-03-14",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "absent time fields are zero, absent zone is UTC"
     },
     {
-      "layout": "[[]]",
-      "expected": "[]",
-      "note": "doubled brackets with nothing between them"
+      "layout": "yy-mm-dd",
+      "input": "68-01-01",
+      "expected": "2068-01-01T00:00:00Z",
+      "note": "century window: 00-68 is 2000-2068"
     },
     {
-      "layout": "wwww['s]",
-      "expected": "Saturday's",
-      "note": "apostrophe is a non-letter, so it needs no escaping inside the run"
+      "layout": "yy-mm-dd",
+      "input": "69-01-01",
+      "expected": "1969-01-01T00:00:00Z",
+      "note": "century window: 69-99 is 1969-1999"
     },
     {
-      "layout": "hh[h] ii[m]",
-      "expected": "17h 09m",
-      "note": "single letters as text"
+      "layout": "mm-dd",
+      "input": "03-14",
+      "expected": "0000-03-14T00:00:00Z",
+      "note": "absent year is year 0"
     },
     {
-      "layout": "20yy",
-      "expected": "2026",
-      "note": "digits are always literal"
+      "layout": "mm-dd",
+      "input": "02-29",
+      "expected": "0000-02-29T00:00:00Z",
+      "note": "year 0 is a leap year, so 29 February without a year is valid"
     },
     {
-      "layout": "[a]]b]",
-      "expected": "a]b",
-      "note": "inside a run, ]] is a literal ] and a lone ] closes"
+      "layout": "yyyy-mm-dd",
+      "input": "2026-02-29",
+      "error": "parse",
+      "note": "2026 is not a leap year"
     },
     {
-      "layout": "[a[b]",
-      "expected": "a[b",
-      "note": "inside a run, [ needs no escaping -- runs do not nest"
+      "layout": "yyyy-mm-dd",
+      "input": "2026-13-01",
+      "error": "parse",
+      "note": "month 13"
+    },
+    {
+      "layout": "d.m.yyyy",
+      "input": "05.3.2026",
+      "expected": "2026-03-05T00:00:00Z",
+      "note": "rung 1 accepts a leading zero"
+    },
+    {
+      "layout": "dd.mm.yyyy",
+      "input": "5.03.2026",
+      "error": "parse",
+      "note": "rung 2 requires exactly two digits"
+    },
+    {
+      "layout": "yyyymmdd",
+      "input": "20260314",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "fixed widths need no separators"
+    },
+    {
+      "layout": "yyyy",
+      "input": "-0005",
+      "expected": "-0005-01-01T00:00:00Z",
+      "note": "a negative year"
+    },
+    {
+      "layout": "yyyy",
+      "input": "+2026",
+      "error": "parse",
+      "note": "a plus sign is not accepted"
+    },
+    {
+      "layout": "dd mmm yyyy",
+      "input": "14 mar 2026",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "names are read in any case"
+    },
+    {
+      "layout": "dd mmm yyyy",
+      "input": "14 March 2026",
+      "error": "parse",
+      "note": "mmm reads the short name only"
+    },
+    {
+      "layout": "dd mmmm yyyy",
+      "input": "14 MARCH 2026",
+      "expected": "2026-03-14T00:00:00Z"
+    },
+    {
+      "layout": "yyyy-mm-dd[T]hg:ii",
+      "input": "2026-03-14t17:09",
+      "expected": "2026-03-14T17:09:00Z",
+      "note": "literal text is read in any case"
+    },
+    {
+      "layout": "hh:ii aa",
+      "input": "12:05 AM",
+      "expected": "0000-01-01T00:05:00Z",
+      "note": "12 AM is hour 0"
+    },
+    {
+      "layout": "hh:ii aa",
+      "input": "12:05 PM",
+      "expected": "0000-01-01T12:05:00Z",
+      "note": "12 PM is hour 12"
+    },
+    {
+      "layout": "hh:ii aa",
+      "input": "05:09 pm",
+      "expected": "0000-01-01T17:09:00Z"
+    },
+    {
+      "layout": "hh:ii",
+      "input": "12:05",
+      "expected": "0000-01-01T12:05:00Z",
+      "note": "no marker, no transformation"
+    },
+    {
+      "layout": "hh:ii",
+      "input": "17:09",
+      "error": "parse",
+      "note": "17 is not a 12-hour reading"
+    },
+    {
+      "layout": "hg:ii",
+      "input": "17:09",
+      "expected": "0000-01-01T17:09:00Z"
+    },
+    {
+      "layout": "hg:ii aa",
+      "input": "17:09 AM",
+      "expected": "0000-01-01T17:09:00Z",
+      "accept_or_error": true,
+      "note": "a marker beside the 24-hour clock is derived"
+    },
+    {
+      "layout": "hg:ii:ss",
+      "input": "23:59:60",
+      "error": "parse",
+      "note": "leap seconds are rejected"
+    },
+    {
+      "layout": "www, dd mmm yyyy",
+      "input": "Sat, 14 Mar 2026",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "the weekday agrees"
+    },
+    {
+      "layout": "www, dd mmm yyyy",
+      "input": "Sun, 14 Mar 2026",
+      "expected": "2026-03-14T00:00:00Z",
+      "accept_or_error": true,
+      "note": "the weekday disagrees; the date comes from the determining fields"
+    },
+    {
+      "layout": "www, dd mmm yyyy",
+      "input": "Xyz, 14 Mar 2026",
+      "error": "parse",
+      "note": "not a weekday name"
+    },
+    {
+      "layout": "qqq yyyy",
+      "input": "Q3 2026",
+      "expected": "2026-07-01T00:00:00Z",
+      "note": "a quarter with no month sets the month"
+    },
+    {
+      "layout": "qqq yyyy-mm-dd",
+      "input": "Q3 2026-03-14",
+      "expected": "2026-03-14T00:00:00Z",
+      "accept_or_error": true,
+      "note": "the quarter disagrees with the month"
+    },
+    {
+      "layout": "yyyy-jjj",
+      "input": "2026-073",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "the ordinal date"
+    },
+    {
+      "layout": "yyyy-jjj",
+      "input": "2026-366",
+      "error": "parse",
+      "note": "2026 has 365 days"
+    },
+    {
+      "layout": "yyyy-mm-dd (jjj)",
+      "input": "2026-03-14 (073)",
+      "expected": "2026-03-14T00:00:00Z",
+      "note": "two determining fields that agree"
+    },
+    {
+      "layout": "yyyy-mm-dd (jjj)",
+      "input": "2026-03-14 (074)",
+      "error": "parse",
+      "note": "two determining fields that disagree"
+    },
+    {
+      "layout": "mmm db",
+      "input": "Mar  5",
+      "expected": "0000-03-05T00:00:00Z",
+      "note": "blank-padded input: leading space"
+    },
+    {
+      "layout": "mmm db",
+      "input": "Mar 05",
+      "expected": "0000-03-05T00:00:00Z",
+      "note": "blank-padded input: leading zero"
+    },
+    {
+      "layout": "mmm db",
+      "input": "Mar 5",
+      "expected": "0000-03-05T00:00:00Z",
+      "note": "blank-padded input: neither"
+    },
+    {
+      "layout": "ss.fff",
+      "input": "26.535",
+      "expected": "0000-01-01T00:00:26.535Z"
+    },
+    {
+      "layout": "ss.fff",
+      "input": "26.53",
+      "error": "parse",
+      "note": "fff requires exactly three digits"
+    },
+    {
+      "layout": "ss.ffffffffc",
+      "input": "26.5",
+      "expected": "0000-01-01T00:00:26.5Z",
+      "note": "a compact fraction reads 1 to 9 digits"
+    },
+    {
+      "layout": "hg:iiz",
+      "input": "17:09+0530",
+      "expected": "0000-01-01T17:09:00+05:30"
+    },
+    {
+      "layout": "hg:iizz",
+      "input": "11:39Z",
+      "expected": "0000-01-01T11:39:00Z"
+    },
+    {
+      "layout": "hg:iizz",
+      "input": "11:39z",
+      "expected": "0000-01-01T11:39:00Z"
+    },
+    {
+      "layout": "hg:iizz",
+      "input": "11:39-00:00",
+      "expected": "0000-01-01T11:39:00Z",
+      "note": "-00:00 is UTC"
+    },
+    {
+      "layout": "hg:iio",
+      "input": "11:39Z",
+      "error": "parse",
+      "note": "o never reads Z"
+    },
+    {
+      "layout": "hg:iizz",
+      "input": "11:39+25:00",
+      "error": "parse",
+      "note": "offset hour out of range"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:ii vv",
+      "input": "2026-03-14 17:09 Asia/Kolkata",
+      "expected": "2026-03-14T17:09:00+05:30"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:ii vv",
+      "input": "2026-03-14 17:09 asia/kolkata",
+      "expected": "2026-03-14T17:09:00+05:30",
+      "note": "zone identifiers are read in any case"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:iizz vv",
+      "input": "2026-03-14 17:09+05:30 Asia/Kolkata",
+      "expected": "2026-03-14T17:09:00+05:30",
+      "note": "the offset agrees with the zone"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:iizz vv",
+      "input": "2026-03-14 17:09+01:00 Asia/Kolkata",
+      "error": "parse",
+      "note": "the offset disagrees with the zone"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:ii vv",
+      "input": "2026-03-14 17:09 Asia/Nowhere",
+      "error": "parse",
+      "note": "unknown zone identifier"
+    },
+    {
+      "layout": "kkkk-[W]kk-w",
+      "input": "2026-W11-6",
+      "expected": "2026-03-14T00:00:00Z"
+    },
+    {
+      "layout": "kkkk-[W]kk-w",
+      "input": "2026-W01-2",
+      "expected": "2025-12-30T00:00:00Z",
+      "note": "week 1 of 2026 starts in 2025"
+    },
+    {
+      "layout": "kkkk-[W]kk",
+      "input": "2026-W11",
+      "expected": "2026-03-09T00:00:00Z",
+      "note": "absent weekday is Monday"
+    },
+    {
+      "layout": "kkkk-[W]kk",
+      "input": "2026-W53",
+      "expected": "2026-12-28T00:00:00Z",
+      "note": "2026 has 53 weeks"
+    },
+    {
+      "layout": "kkkk-[W]kk",
+      "input": "2025-W53",
+      "error": "parse",
+      "note": "2025 has 52 weeks"
+    },
+    {
+      "layout": "kkkk",
+      "input": "2026",
+      "expected": "2025-12-29T00:00:00Z",
+      "note": "week 1, Monday"
+    },
+    {
+      "layout": "dt mmmm yyyy",
+      "input": "14th March 2026",
+      "expected": "2026-03-14T00:00:00Z",
+      "optional": true,
+      "note": "parsing ordinals is optional"
+    },
+    {
+      "layout": "yyyy-mm-dd hg:ii v",
+      "input": "2026-03-14 17:09 IST",
+      "expected": "2026-03-14T17:09:00Z",
+      "optional": true,
+      "note": "parsing v is optional; the abbreviation never sets the offset"
+    },
+    {
+      "named": "iso",
+      "input": "2026-03-14T17:09:26+05:30",
+      "expected": "2026-03-14T17:09:26+05:30"
+    },
+    {
+      "named": "iso",
+      "input": "2026-03-14T11:39:26.535Z",
+      "error": "parse",
+      "note": "iso has no fraction"
+    },
+    {
+      "named": "rfc3339",
+      "input": "2026-03-14T11:39:26.535Z",
+      "expected": "2026-03-14T11:39:26.535Z",
+      "note": "the JavaScript toISOString form"
+    },
+    {
+      "named": "rfc3339",
+      "input": "2026-03-14 17:09:26+05:30",
+      "expected": "2026-03-14T17:09:26+05:30",
+      "note": "a space separator"
+    },
+    {
+      "named": "rfc3339",
+      "input": "2026-03-14t11:39:26z",
+      "expected": "2026-03-14T11:39:26Z",
+      "note": "lower case t and z"
+    },
+    {
+      "named": "rfc3339",
+      "input": "2026-03-14T17:09:26.535897932+05:30",
+      "expected": "2026-03-14T17:09:26.535897932+05:30"
+    },
+    {
+      "named": "rfc3339",
+      "input": "2026-03-14T17:09+05:30",
+      "error": "parse",
+      "note": "seconds are required"
+    },
+    {
+      "named": "http",
+      "input": "Sat, 14 Mar 2026 11:39:26 GMT",
+      "expected": "2026-03-14T11:39:26Z"
+    },
+    {
+      "named": "unix",
+      "input": "1773488366",
+      "expected": "2026-03-14T11:39:26Z"
+    },
+    {
+      "named": "unix",
+      "input": "-1",
+      "expected": "1969-12-31T23:59:59Z"
+    },
+    {
+      "named": "unix",
+      "input": "01773488366",
+      "error": "parse",
+      "note": "no leading zeros"
+    },
+    {
+      "named": "epochmilli",
+      "input": "1773488366535",
+      "expected": "2026-03-14T11:39:26.535Z"
+    },
+    {
+      "named": "isoweekdate",
+      "input": "2026-W11-6",
+      "expected": "2026-03-14T00:00:00Z"
+    },
+    {
+      "named": "DateTime",
+      "input": "2026-03-14 17:09:26",
+      "expected": "2026-03-14T17:09:26Z",
+      "note": "names are case-insensitive; datetime is an alias of sql"
     }
   ],
-  "fraction_examples": [
+  "compile_errors": [
     {
-      "nanoseconds": 535897932,
-      "token": "ffffffffc",
-      "expected": "535897932",
-      "note": "nothing to trim"
+      "layout": "hhh",
+      "code": "E1",
+      "note": "24-hour is hg"
     },
     {
-      "nanoseconds": 500000000,
-      "token": "ffffffffc",
-      "expected": "5",
-      "note": "trims to a single digit"
+      "layout": "hhhh",
+      "code": "E1"
     },
     {
-      "nanoseconds": 120000000,
-      "token": "ffc",
-      "expected": "12",
-      "note": "trims within the requested width"
+      "layout": "yyy",
+      "code": "E1"
     },
     {
-      "nanoseconds": 120000000,
-      "token": "fff",
-      "expected": "120",
-      "note": "without c, the width is exact"
+      "layout": "y",
+      "code": "E1"
     },
     {
-      "nanoseconds": 0,
-      "token": "ffffffffc",
-      "expected": "0",
-      "note": "never trims below one digit -- no dangling dot"
+      "layout": "a",
+      "code": "E1",
+      "note": "am/pm is aa"
     },
     {
-      "nanoseconds": 0,
-      "token": "fff",
-      "expected": "000",
-      "note": "without c, zeros are kept"
+      "layout": "kkk",
+      "code": "E1"
+    },
+    {
+      "layout": "mmmmm",
+      "code": "E1"
+    },
+    {
+      "layout": "jj",
+      "code": "E1"
+    },
+    {
+      "layout": "ffffffffff",
+      "code": "E1",
+      "note": "ten fraction digits"
+    },
+    {
+      "layout": "ddt",
+      "code": "E1",
+      "note": "day has no rung 3"
+    },
+    {
+      "layout": "hhg",
+      "code": "E1"
+    },
+    {
+      "layout": "ddd",
+      "code": "E2",
+      "note": "the weekday is www"
+    },
+    {
+      "layout": "dddd",
+      "code": "E2"
+    },
+    {
+      "layout": "p",
+      "code": "E3"
+    },
+    {
+      "layout": "e",
+      "code": "E3",
+      "note": "reserved for an era"
+    },
+    {
+      "layout": "x",
+      "code": "E3"
+    },
+    {
+      "layout": "byyyy",
+      "code": "E3",
+      "note": "a modifier with no field before it"
+    },
+    {
+      "layout": "mu",
+      "code": "E4",
+      "note": "uppercase on a number"
+    },
+    {
+      "layout": "yb",
+      "code": "E4"
+    },
+    {
+      "layout": "yyyb",
+      "code": "E4"
+    },
+    {
+      "layout": "qqu",
+      "code": "E4",
+      "note": "Q1 is already uppercase"
+    },
+    {
+      "layout": "au",
+      "code": "E4"
+    },
+    {
+      "layout": "hgb",
+      "code": "E4",
+      "note": "two modifiers"
+    },
+    {
+      "layout": "ig",
+      "code": "E4",
+      "note": "g applies to the hour only"
+    },
+    {
+      "layout": "yt",
+      "code": "E4",
+      "note": "ordinals apply to day, month and quarter"
+    },
+    {
+      "layout": "sc",
+      "code": "E4",
+      "note": "c applies to fractions only"
+    },
+    {
+      "layout": "vu",
+      "code": "E4"
+    },
+    {
+      "layout": "[yyyy",
+      "code": "E5",
+      "note": "unterminated bracket"
+    },
+    {
+      "layout": "yyyy]",
+      "code": "E5",
+      "note": "unmatched bracket"
+    },
+    {
+      "layout": "md",
+      "code": "E6"
+    },
+    {
+      "layout": "m[]d",
+      "code": "E6",
+      "note": "[] does not separate"
+    },
+    {
+      "layout": "dmm",
+      "code": "E6",
+      "note": "a variable-width field before a number"
+    },
+    {
+      "layout": "hii",
+      "code": "E6"
+    },
+    {
+      "layout": "dbmm",
+      "code": "E6",
+      "note": "blank-padded fields are variable-width"
+    },
+    {
+      "layout": "ss.ffcss",
+      "code": "E6"
+    },
+    {
+      "layout": "kkkk-mm",
+      "code": "E7",
+      "note": "week and calendar fields"
+    },
+    {
+      "layout": "yyyy-[W]kk",
+      "code": "E7"
+    },
+    {
+      "layout": "kkkk-[Q]q",
+      "code": "E7"
+    },
+    {
+      "layout": "[T]",
+      "code": "E8",
+      "note": "no fields"
+    },
+    {
+      "layout": "2006-01-02",
+      "code": "E8",
+      "note": "a pasted Go layout"
+    },
+    {
+      "layout": "",
+      "code": "E8",
+      "note": "empty"
     }
   ],
-  "secondary_instant": "2026-02-05T06:07:08+05:30",
-  "padding_examples": [
-    {
-      "token": "d",
-      "expected": "5"
-    },
-    {
-      "token": "dd",
-      "expected": "05"
-    },
-    {
-      "token": "db",
-      "expected": " 5"
-    },
-    {
-      "token": "q",
-      "expected": "1"
-    },
-    {
-      "token": "qq",
-      "expected": "01"
-    },
-    {
-      "token": "qb",
-      "expected": " 1"
-    },
-    {
-      "token": "m",
-      "expected": "2"
-    },
-    {
-      "token": "mm",
-      "expected": "02"
-    },
-    {
-      "token": "mb",
-      "expected": " 2"
-    },
-    {
-      "token": "h",
-      "expected": "6"
-    },
-    {
-      "token": "hh",
-      "expected": "06"
-    },
-    {
-      "token": "hb",
-      "expected": " 6"
-    },
-    {
-      "token": "hu",
-      "expected": "06"
-    },
-    {
-      "token": "i",
-      "expected": "7"
-    },
-    {
-      "token": "ii",
-      "expected": "07"
-    },
-    {
-      "token": "ib",
-      "expected": " 7"
-    },
-    {
-      "token": "s",
-      "expected": "8"
-    },
-    {
-      "token": "ss",
-      "expected": "08"
-    },
-    {
-      "token": "sb",
-      "expected": " 8"
-    },
-    {
-      "token": "w",
-      "expected": "4"
-    },
-    {
-      "token": "ww",
-      "expected": "04"
-    },
-    {
-      "token": "wb",
-      "expected": " 4"
-    },
-    {
-      "token": "j",
-      "expected": "36"
-    },
-    {
-      "token": "jjj",
-      "expected": "036"
-    },
-    {
-      "token": "jjb",
-      "expected": " 36"
-    },
-    {
-      "token": "aa",
-      "expected": "AM"
-    }
+  "compile_ok": [
+    "yyyymmdd",
+    "mmd",
+    "mm[]m",
+    "kkkk[]kk",
+    "kkkk-[W]kk-w",
+    "HG:II",
+    "yyyy-mm-dd www",
+    "hgiiss",
+    "[Week ]k",
+    "qqqu",
+    "ss.fc",
+    "dt mmmm",
+    "vv",
+    "hh:mm"
   ]
 }
