@@ -21,7 +21,7 @@ The paper is written in `contents/`, one part per folder, and built into `NITES_
 | 3 Using NITES: a worked example, a quick reference, porting from other notations | `contents/3.using/` |
 | 4 Conformance | `contents/4.conformance/` |
 | 5 References | `contents/5.finalization/` |
-| 6 Appendix: changes from the 2024 draft | `contents/6.appendix/` |
+| 6 Appendix: glossary; changes from the 2024 draft | `contents/6.appendix/` |
 
 ## Conformance suite
 
